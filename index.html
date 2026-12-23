@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blessings Play School • Christmas Carnival Lucky Draw</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #1b4332 0%, #0d2818 55%, #071910 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-serif-display { font-family: 'Playfair Display', serif; }
+    .snow-container {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .snowflake {
+      position: absolute; top: -10px; color: rgba(255,255,255,0.65);
+      user-select: none; animation: fall linear infinite;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(360deg); }
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #d97706 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hidden-view { display: none !important; }
+  </style>
+</head>
+<body class="relative flex flex-col min-h-screen">
+
+  <!-- Snow Background -->
+  <div id="snow-container" class="snow-container"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 max-w-xs">
+    <div id="toast-inner" class="px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium flex items-center gap-2 bg-emerald-950/95 border-emerald-500/40 text-emerald-100"></div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loading-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#071910]">
+    <div class="w-12 h-12 border-4 border-amber-400/30 border-t-amber-400 rounded-full animate-spin mb-4"></div>
+    <p class="text-amber-200 font-medium tracking-wide">Loading Christmas Carnival...</p>
+  </div>
+
+  <!-- Main Content Wrapper -->
+  <main class="relative z-10 flex-grow w-full max-w-2xl mx-auto px-4 py-8">
+
+    <!-- Header -->
+    <header class="text-center mb-8">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-red-900/70 border border-red-400/30 text-amber-200 text-xs font-semibold tracking-wider uppercase mb-4 shadow-lg">
+        <span>🎄</span> Christmas Carnival • Dec 24, 2026 <span>🎅</span>
+      </div>
+      <h1 class="font-serif-display text-4xl sm:text-5xl font-bold gold-text mb-2 drop-shadow-md">
+        Blessings Play School
+      </h1>
+      <p class="text-emerald-100/90 text-base sm:text-lg font-medium">
+        Grand Lucky Draw • 10:30 AM – 12:30 PM IST
+      </p>
+    </header>
+
+    <!-- Live Stats Bar -->
+    <div class="glass-card rounded-2xl p-4 sm:p-5 mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center shadow-xl">
+      <div>
+        <div id="mini-days" class="text-2xl font-bold text-amber-300">00</div>
+        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Days</div>
+      </div>
+      <div>
+        <div id="mini-hrs" class="text-2xl font-bold text-amber-300">00</div>
+        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Hrs</div>
+      </div>
+      <div>
+        <div id="mini-min" class="text-2xl font-bold text-amber-300">00</div>
+        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Min</div>
+      </div>
+      <div>
+        <div id="mini-sec" class="text-2xl font-bold text-amber-300">00</div>
+        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Sec</div>
+      </div>
+      <div class="col-span-2 sm:col-span-4 border-t border-white/10 pt-3 mt-1 flex items-center justify-between text-sm px-2">
+        <span class="text-emerald-100/90 flex items-center gap-1.5">
+          <i data-lucide="ticket" class="w-4 h-4 text-amber-400"></i> Coupons Issued:
+          <strong id="total-issued" class="text-white">0</strong>
+        </span>
+        <span class="text-emerald-100/90 flex items-center gap-1.5">
+          <i data-lucide="indian-rupee" class="w-4 h-4 text-amber-400"></i> Price:
+          <strong id="display-price" class="text-amber-300">₹100</strong>/ticket
+        </span>
+      </div>
+    </div>
+
+    <!-- Lookup Button -->
+    <button id="open-lookup-btn" class="w-full glass-card hover:bg-white/10 transition rounded-xl py-3 px-4 mb-6 text-sm font-medium text-amber-200 flex items-center justify-center gap-2">
+      <i data-lucide="search" class="w-4 h-4"></i> Already registered? Find my ticket
+    </button>
+
+    <!-- VIEW 1: REGISTRATION FORM -->
+    <section id="view-register" class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-amber-400/20">
+      <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-white mb-1">Register for Lucky Draw</h2>
+      <p class="text-sm text-emerald-200/80 mb-6">Fill in your details, pay via UPI, and get your instant <span class="text-amber-300 font-semibold">XMAS-XXX</span> ticket!</p>
+
+      <form id="registration-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Full Name *</label>
+            <input type="text" id="parentName" required placeholder="e.g. Rajesh Sharma" class="w-full rounded-xl bg-black/30 border border-white/15 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Child's Name *</label>
+            <input type="text" id="childName" required placeholder="e.g. Aarav Sharma" class="w-full rounded-xl bg-black/30 border border-white/15 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Phone Number *</label>
+            <input type="tel" id="phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" class="w-full rounded-xl bg-black/30 border border-white/15 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">School Parent / Guest *</label>
+            <select id="attendeeType" required class="w-full rounded-xl bg-[#0d2818] border border-white/15 px-4 py-3 text-white focus:outline-none focus:border-amber-400">
+              <option value="School Parent">School Parent</option>
+              <option value="Guest">Guest</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Email (Optional)</label>
+            <input type="email" id="email" placeholder="parent@example.com" class="w-full rounded-xl bg-black/30 border border-white/15 px-4 py-3 text-white placeholder-white/40 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Number of Tickets (Max 5) *</label>
+            <select id="ticketQty" class="w-full rounded-xl bg-[#0d2818] border border-white/15 px-4 py-3 text-white font-semibold focus:outline-none focus:border-amber-400">
+              <option value="1">1 Ticket — ₹100</option>
+              <option value="2">2 Tickets — ₹200</option>
+              <option value="3">3 Tickets — ₹300</option>
+              <option value="4">4 Tickets — ₹400</option>
+              <option value="5">5 Tickets — ₹500</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic UPI Payment Section -->
+        <div class="mt-6 p-5 rounded-2xl bg-black/30 border border-amber-400/30 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-amber-200">Step 1: Pay Total Amount via UPI</span>
+            <span id="checkout-total" class="text-xl font-bold text-amber-300">₹100</span>
+          </div>
+
+          <a id="upi-deep-link-btn" href="upi://pay?pa=devanshmadan@ptyes&pn=Blessings%20Play%20School&am=100.00&cu=INR&tn=1%20Lucky%20Draw%20Ticket" class="w-full gold-gradient text-emerald-950 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
+            Pay <span id="pay-btn-amount">₹100</span> via UPI App
+          </a>
+
+          <!-- Fallback QR Code -->
+          <div class="flex flex-col sm:flex-row items-center gap-4 pt-3 border-t border-white/10">
+            <div class="bg-white p-2 rounded-xl shrink-0">
+              <img id="upi-qr-img" src="" alt="UPI QR Code" class="w-28 h-28 object-contain" />
+            </div>
+            <div class="text-xs text-emerald-100/85 space-y-1 text-center sm:text-left">
+              <p class="font-semibold text-white">Paying from another phone or iPhone?</p>
+              <p>Scan this QR code with GPay, PhonePe, or Paytm. The exact amount is pre-filled.</p>
+              <p class="text-amber-300 font-mono select-all pt-1">UPI ID: <span id="display-upi-id">devanshmadan@ptyes</span></p>
+            </div>
+          </div>
+
+          <!-- Confirmation Step -->
+          <div class="pt-3 border-t border-white/10 space-y-3">
+            <p class="text-sm font-semibold text-amber-200">Step 2: Confirm Your Payment</p>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Name on UPI Account Used for Payment *</label>
+              <input type="text" id="payerName" required placeholder="Enter payer's full name (for quick verification)" class="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-amber-400" />
+            </div>
+            <label class="flex items-start gap-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="paymentConfirm" required class="mt-1 w-4 h-4 accent-amber-400 rounded" />
+              <span class="text-xs text-emerald-100/90 leading-relaxed">I confirm that I have completed the UPI payment for the selected number of tickets.</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" id="submit-btn" class="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-4 rounded-xl shadow-xl transition flex items-center justify-center gap-2 text-base">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+          Submit & Get My Lucky Draw Ticket
+        </button>
+      </form>
+    </section>
+
+    <!-- VIEW 2: TICKET CONFIRMATION -->
+    <section id="view-ticket" class="hidden-view glass-card rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-amber-400/30">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300">
+        <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+      </div>
+      <h2 class="font-serif-display text-3xl font-bold text-amber-300 mb-1">You're Registered!</h2>
+      <p class="text-sm text-emerald-100/80 mb-6">Please take a screenshot of your lucky draw coupon below.</p>
+
+      <div id="ticket-cards-container" class="space-y-4 mb-6"></div>
+
+      <button id="register-another-btn" class="w-full bg-white/10 hover:bg-white/20 text-white font-semibold py-3 rounded-xl transition">
+        Register Another Ticket
+      </button>
+    </section>
+
+    <!-- VIEW 3: LIVE COUNTDOWN (10:30 AM - 12:30 PM) -->
+    <section id="view-countdown" class="hidden-view glass-card rounded-3xl p-6 sm:p-10 text-center shadow-2xl border border-amber-400/30">
+      <div class="inline-block px-4 py-1 rounded-full bg-red-600/80 text-white text-xs font-bold uppercase tracking-widest mb-4 animate-pulse">
+        🔴 Live Now • Lucky Draw Active
+      </div>
+      <h2 class="font-serif-display text-3xl sm:text-4xl font-bold gold-text mb-2">Grand Draw In Progress!</h2>
+      <p class="text-emerald-100/80 text-sm mb-6">The carnival lucky draw runs until 12:30 PM IST.</p>
+
+      <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto mb-8">
+        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4">
+          <div id="live-hrs" class="text-3xl font-bold text-amber-300">00</div>
+          <div class="text-[11px] uppercase text-emerald-200">Hours</div>
+        </div>
+        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4">
+          <div id="live-min" class="text-3xl font-bold text-amber-300">00</div>
+          <div class="text-[11px] uppercase text-emerald-200">Minutes</div>
+        </div>
+        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4">
+          <div id="live-sec" class="text-3xl font-bold text-amber-300">00</div>
+          <div class="text-[11px] uppercase text-emerald-200">Seconds</div>
+        </div>
+      </div>
+
+      <!-- Winners Broadcast -->
+      <div class="bg-black/30 rounded-2xl p-5 border border-amber-400/20 text-left">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-amber-300 mb-3 flex items-center gap-2">
+          <i data-lucide="trophy" class="w-4 h-4"></i> Announced Winners
+        </h3>
+        <div id="public-winners-list" class="space-y-2 text-sm text-emerald-100/80">
+          <p class="italic">Winners will appear here live as they are drawn...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: EVENT ENDED -->
+    <section id="view-ended" class="hidden-view glass-card rounded-3xl p-8 text-center shadow-2xl border border-amber-400/20">
+      <div class="text-5xl mb-3">🎁</div>
+      <h2 class="font-serif-display text-3xl font-bold gold-text mb-2">Merry Christmas & Thank You!</h2>
+      <p class="text-emerald-100/80 text-sm mb-6">The Blessings Play School Lucky Draw has concluded. Congratulations to all our winners!</p>
+      <div id="ended-winners-list" class="bg-black/30 rounded-2xl p-5 border border-white/10 text-left space-y-2 text-sm"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer with Discreet Admin Lock -->
+  <footer class="relative z-10 py-6 text-center text-xs text-emerald-200/60">
+    <p>© 2026 Blessings Play School • Christmas Carnival</p>
+    <button id="open-admin-btn" class="mt-2 inline-flex items-center gap-1 hover:text-amber-300 transition">
+      <i data-lucide="lock" class="w-3.5 h-3.5"></i> Admin
+    </button>
+  </footer>
+
+  <!-- Ticket Lookup Modal -->
+  <div id="lookup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="glass-card bg-[#0d2818] rounded-3xl p-6 max-w-md w-full border border-amber-400/30 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif-display text-xl font-bold text-amber-300">Find My Ticket</h3>
+        <button id="close-lookup-btn" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex gap-2 mb-4">
+        <input type="tel" id="lookup-phone" maxlength="10" placeholder="Enter 10-digit phone number" class="flex-1 rounded-xl bg-black/40 border border-white/15 px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400" />
+        <button id="do-lookup-btn" class="gold-gradient text-emerald-950 font-bold px-4 rounded-xl text-sm">Search</button>
+      </div>
+      <div id="lookup-results" class="space-y-2 max-h-64 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 overflow-y-auto">
+    <div class="glass-card bg-[#0b2215] rounded-3xl p-6 max-w-4xl w-full border border-amber-400/30 shadow-2xl my-8">
+      <div class="flex items-center justify-between mb-5">
+        <h3 class="font-serif-display text-2xl font-bold text-amber-300">Admin Panel</h3>
+        <button id="close-admin-btn" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="admin-pin-gate" class="max-w-xs mx-auto py-8 text-center">
+        <p class="text-sm text-emerald-200 mb-3">Enter Admin PIN (default: 2412)</p>
+        <input type="password" id="admin-pin-input" placeholder="Enter PIN" class="w-full text-center tracking-widest text-xl rounded-xl bg-black/40 border border-white/20 px-4 py-3 text-white mb-3 focus:outline-none focus:border-amber-400" />
+        <button id="admin-pin-submit" class="w-full gold-gradient text-emerald-950 font-bold py-3 rounded-xl">Unlock</button>
+      </div>
+
+      <!-- Admin Dashboard -->
+      <div id="admin-dashboard" class="hidden space-y-6">
+        <!-- Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
+            <label class="block text-xs uppercase text-emerald-200 mb-1">Active View Override</label>
+            <select id="admin-phase-override" class="w-full rounded-lg bg-[#0d2818] border border-white/20 px-3 py-2 text-sm text-white">
+              <option value="auto">Auto (By Date/Time)</option>
+              <option value="register">Force Registration View</option>
+              <option value="countdown">Force Live Countdown View</option>
+              <option value="ended">Force Event Ended View</option>
+            </select>
+          </div>
+          <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
+            <label class="block text-xs uppercase text-emerald-200 mb-1">Ticket Price (₹)</label>
+            <div class="flex gap-2">
+              <input type="number" id="admin-price-input" class="w-full rounded-lg bg-black/40 border border-white/20 px-3 py-2 text-sm text-white" />
+              <button id="admin-save-settings" class="bg-amber-500 text-emerald-950 font-bold px-3 rounded-lg text-xs">Save</button>
+            </div>
+          </div>
+          <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
+            <label class="block text-xs uppercase text-emerald-200 mb-1">UPI ID</label>
+            <input type="text" id="admin-upi-input" class="w-full rounded-lg bg-black/40 border border-white/20 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+
+        <!-- Draw Winner -->
+        <div class="bg-black/40 p-5 rounded-2xl border border-amber-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div>
+            <h4 class="font-bold text-amber-300 text-lg">🎲 Draw Lucky Winner</h4>
+            <p id="winner-display" class="text-sm text-emerald-100/80">Click draw to randomly pick from verified tickets.</p>
+          </div>
+          <button id="draw-winner-btn" class="gold-gradient text-emerald-950 font-bold px-6 py-3 rounded-xl shadow-lg hover:opacity-95 whitespace-nowrap">
+            Draw Winner!
+          </button>
+        </div>
+
+        <!-- Registrations Table -->
+        <div>
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
+            <input type="text" id="admin-search" placeholder="Search name, phone, payer, or XMAS ticket..." class="w-full sm:w-72 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+            <button id="export-csv-btn" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center justify-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+            </button>
+          </div>
+          <div class="overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-white/10">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-black/50 text-amber-200 uppercase sticky top-0">
+                <tr>
+                  <th class="p-3">Ticket(s)</th>
+                  <th class="p-3">Parent / Child</th>
+                  <th class="p-3">Type / Phone</th>
+                  <th class="p-3">Payer Name</th>
+                  <th class="p-3">Amount</th>
+                  <th class="p-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-white/10"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Module Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, onSnapshot, runTransaction, updateDoc, setDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Event Timestamps (Dec 24, 2026, 10:30 AM - 12:30 PM IST)
+    const EVENT_START = new Date('2026-12-24T10:30:00+05:30').getTime();
+    const EVENT_END   = new Date('2026-12-24T12:30:00+05:30').getTime();
+    const ADMIN_PIN   = '2412';
+
+    let db = null;
+    let auth = null;
+    let settings = { price: 100, upiId: 'devanshmadan@ptyes', phaseOverride: 'auto', displayName: 'Blessings Play School' };
+    let registrations = [];
+    let winners = [];
+    let latestView = '';
+
+    // Snow effect
+    function createSnow() {
+      const container = document.getElementById('snow-container');
+      const flakes = ['❄', '❅', '•'];
+      for (let i = 0; i < 28; i++) {
+        const el = document.createElement('div');
+        el.className = 'snowflake';
+        el.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.fontSize = (Math.random() * 12 + 10) + 'px';
+        el.style.animationDuration = (Math.random() * 8 + 6) + 's';
+        el.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(el);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const t = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      inner.textContent = msg;
+      inner.className = 'px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium flex items-center gap-2 ' +
+        (type === 'error' ? 'bg-red-950/95 border-red-400/50 text-red-100' : 'bg-emerald-950/95 border-amber-400/50 text-amber-100');
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    function updateUpiDetails() {
+      const qty = parseInt(document.getElementById('ticketQty').value || '1', 10);
+      const total = qty * settings.price;
+      const amtStr = total.toFixed(2);
+      const note = encodeURIComponent(`${qty} Lucky Draw Ticket${qty > 1 ? 's' : ''}`);
+      const pn = encodeURIComponent(settings.displayName || 'Blessings Play School');
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${pn}&am=${amtStr}&cu=INR&tn=${note}`;
+
+      document.getElementById('checkout-total').textContent = `₹${total}`;
+      document.getElementById('pay-btn-amount').textContent = `₹${total}`;
+      document.getElementById('display-price').textContent = `₹${settings.price}`;
+      document.getElementById('display-upi-id').textContent = settings.upiId;
+      document.getElementById('upi-deep-link-btn').href = upiUrl;
+      document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+
+      // Update dropdown labels
+      const sel = document.getElementById('ticketQty');
+      Array.from(sel.options).forEach(opt => {
+        const v = parseInt(opt.value, 10);
+        opt.textContent = `${v} Ticket${v > 1 ? 's' : ''} — ₹${v * settings.price}`;
+      });
+    }
+
+    function setView(viewName) {
+      if (latestView === viewName) return;
+      latestView = viewName;
+      ['view-register', 'view-ticket', 'view-countdown', 'view-ended'].forEach(id => {
+        document.getElementById(id).classList.add('hidden-view');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden-view');
+    }
+
+    function hideLoadingAndRoute() {
+      document.getElementById('loading-overlay').classList.add('hidden');
+      updateCountdownsAndRoute();
+    }
+
+    function updateCountdownsAndRoute() {
+      const now = Date.now();
+      let target = EVENT_START;
+      let autoPhase = 'register';
+
+      if (now >= EVENT_START && now < EVENT_END) {
+        autoPhase = 'countdown';
+        target = EVENT_END;
+      } else if (now >= EVENT_END) {
+        autoPhase = 'ended';
+      }
+
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('mini-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('mini-hrs').textContent = String(h).padStart(2, '0');
+      document.getElementById('mini-min').textContent = String(m).padStart(2, '0');
+      document.getElementById('mini-sec').textContent = String(s).padStart(2, '0');
+      document.getElementById('live-hrs').textContent = String(h).padStart(2, '0');
+      document.getElementById('live-min').textContent = String(m).padStart(2, '0');
+      document.getElementById('live-sec').textContent = String(s).padStart(2, '0');
+
+      const activePhase = settings.phaseOverride === 'auto' ? autoPhase : settings.phaseOverride;
+      if (latestView !== 'ticket') {
+        setView(activePhase);
+      }
+    }
+
+    function renderWinners() {
+      const html = winners.length
+        ? winners.map((w, i) => `
+            <div class="flex items-center justify-between bg-amber-400/10 border border-amber-400/30 rounded-xl px-4 py-2.5">
+              <div>
+                <span class="font-bold text-amber-300">#${i + 1} • ${w.ticket}</span>
+                <span class="text-white ml-2">${w.parentName} (${w.childName})</span>
+              </div>
+              <span class="text-xs text-emerald-200">${w.attendeeType || 'Guest'}</span>
+            </div>`).join('')
+        : '<p class="italic text-emerald-200/70">Winners will appear here live as they are drawn...</p>';
+
+      document.getElementById('public-winners-list').innerHTML = html;
+      document.getElementById('ended-winners-list').innerHTML = html;
+    }
+
+    function renderAdminTable() {
+      const q = (document.getElementById('admin-search').value || '').toLowerCase();
+      const filtered = registrations.filter(r =>
+        (r.parentName || '').toLowerCase().includes(q) ||
+        (r.childName || '').toLowerCase().includes(q) ||
+        (r.phone || '').includes(q) ||
+        (r.payerName || '').toLowerCase().includes(q) ||
+        (r.tickets || []).join(',').toLowerCase().includes(q)
+      );
+
+      document.getElementById('admin-table-body').innerHTML = filtered.map(r => `
+        <tr class="hover:bg-white/5">
+          <td class="p-3 font-mono font-bold text-amber-300">${(r.tickets || []).join(', ')}</td>
+          <td class="p-3"><div class="font-semibold text-white">${r.parentName}</div><div class="text-emerald-200/70">${r.childName}</div></td>
+          <td class="p-3"><div>${r.attendeeType || 'Parent'}</div><div class="text-emerald-200/70">${r.phone}</div></td>
+          <td class="p-3 text-white">${r.payerName || '-'}</td>
+          <td class="p-3 font-semibold text-amber-200">₹${r.amount}</td>
+          <td class="p-3">
+            <button data-id="${r.id}" data-verified="${r.verified ? '1' : '0'}" class="toggle-verify-btn px-2.5 py-1 rounded-lg font-semibold text-[11px] ${r.verified ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'}">
+              ${r.verified ? 'Verified' : 'Pending'}
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.querySelectorAll('.toggle-verify-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const nextVal = btn.dataset.verified !== '1';
+          if (db) {
+            await updateDoc(doc(db, 'registrations', id), { verified: nextVal });
+            showToast(nextVal ? 'Marked as Verified!' : 'Marked as Pending');
+          }
+        });
+      });
+    }
+
+    function setupRealtimeListeners() {
+      onSnapshot(doc(db, 'config', 'settings'), (snap) => {
+        if (snap.exists()) {
+          settings = { ...settings, ...snap.data() };
+          document.getElementById('admin-phase-override').value = settings.phaseOverride || 'auto';
+          document.getElementById('admin-price-input').value = settings.price;
+          document.getElementById('admin-upi-input').value = settings.upiId;
+          updateUpiDetails();
+          updateCountdownsAndRoute();
+        }
+      });
+
+      onSnapshot(query(collection(db, 'registrations'), orderBy('createdAt', 'desc')), (snap) => {
+        registrations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const totalCoupons = registrations.reduce((acc, r) => acc + (r.tickets ? r.tickets.length : 0), 0);
+        document.getElementById('total-issued').textContent = totalCoupons;
+        renderAdminTable();
+      });
+
+      onSnapshot(query(collection(db, 'winners'), orderBy('drawnAt', 'asc')), (snap) => {
+        winners = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderWinners();
+      });
+    }
+
+    // Initialize Firebase & Auth with direct blessings-carnival config
+    async function initApp() {
+      createSnow();
+      lucide.createIcons();
+      updateUpiDetails();
+
+      try {
+        const firebaseConfig = {
+          apiKey: "AIzaSyAAofK4t2dfDqUTJyZsJCErFA1iJaRG1bw",
+          authDomain: "blessings-carnival.firebaseapp.com",
+          projectId: "blessings-carnival",
+          storageBucket: "blessings-carnival.firebasestorage.app",
+          messagingSenderId: "1034747279407",
+          appId: "1:1034747279407:web:4fd140483457b37484aeda"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        await signInAnonymously(auth);
+        setupRealtimeListeners();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Running in offline preview mode', 'info');
+      } finally {
+        hideLoadingAndRoute();
+      }
+
+      setInterval(updateCountdownsAndRoute, 1000);
+    }
+
+    // Form Submission
+    document.getElementById('registration-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Generating Ticket...';
+
+      const parentName = document.getElementById('parentName').value.trim();
+      const childName = document.getElementById('childName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const attendeeType = document.getElementById('attendeeType').value;
+      const email = document.getElementById('email').value.trim();
+      const qty = parseInt(document.getElementById('ticketQty').value, 10);
+      const payerName = document.getElementById('payerName').value.trim();
+      const amount = qty * settings.price;
+
+      try {
+        let assignedTickets = [];
+        if (db) {
+          await runTransaction(db, async (tx) => {
+            const counterRef = doc(db, 'config', 'counter');
+            const counterSnap = await tx.get(counterRef);
+            let lastNum = counterSnap.exists() ? (counterSnap.data().lastTicket || 0) : 0;
+
+            for (let i = 1; i <= qty; i++) {
+              lastNum += 1;
+              assignedTickets.push(`XMAS-${String(lastNum).padStart(3, '0')}`);
+            }
+
+            tx.set(counterRef, { lastTicket: lastNum }, { merge: true });
+            const newRegRef = doc(collection(db, 'registrations'));
+            tx.set(newRegRef, {
+              parentName, childName, phone, attendeeType, email,
+              payerName, qty, amount, tickets: assignedTickets,
+              verified: false, createdAt: serverTimestamp()
+            });
+          });
+        } else {
+          for (let i = 1; i <= qty; i++) assignedTickets.push(`XMAS-00${i}`);
+        }
+
+        document.getElementById('ticket-cards-container').innerHTML = assignedTickets.map(t => `
+          <div class="bg-gradient-to-br from-red-900 to-emerald-950 border-2 border-dashed border-amber-400 rounded-2xl p-5 shadow-xl">
+            <div class="text-xs uppercase tracking-widest text-amber-200 mb-1">Blessings Play School • Lucky Draw</div>
+            <div class="font-mono text-4xl font-extrabold text-amber-300 tracking-wider my-2">${t}</div>
+            <div class="text-sm text-white font-semibold">${parentName} • ${childName}</div>
+            <div class="text-xs text-emerald-200/80 mt-1">${attendeeType} • Paid ₹${amount} (Payer: ${payerName})</div>
+          </div>
+        `).join('');
+
+        setView('ticket');
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        e.target.reset();
+        updateUpiDetails();
+      } catch (err) {
+        console.error(err);
+        showToast('Could not save registration. Check Firestore rules.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-5 h-5"></i> Submit & Get My Lucky Draw Ticket';
+        lucide.createIcons();
+      }
+    });
+
+    // Event Listeners
+    document.getElementById('ticketQty').addEventListener('change', updateUpiDetails);
+    document.getElementById('register-another-btn').addEventListener('click', () => {
+      latestView = '';
+      updateCountdownsAndRoute();
+    });
+
+    // Lookup Modal
+    document.getElementById('open-lookup-btn').addEventListener('click', () => {
+      document.getElementById('lookup-modal').classList.remove('hidden');
+      document.getElementById('lookup-modal').classList.add('flex');
+    });
+    document.getElementById('close-lookup-btn').addEventListener('click', () => {
+      document.getElementById('lookup-modal').classList.add('hidden');
+      document.getElementById('lookup-modal').classList.remove('flex');
+    });
+    document.getElementById('do-lookup-btn').addEventListener('click', () => {
+      const ph = document.getElementById('lookup-phone').value.trim();
+      const matches = registrations.filter(r => r.phone === ph);
+      document.getElementById('lookup-results').innerHTML = matches.length
+        ? matches.map(m => `<div class="p-3 rounded-xl bg-black/40 border border-amber-400/20">
+            <div class="font-mono font-bold text-amber-300">${(m.tickets || []).join(', ')}</div>
+            <div class="text-white">${m.parentName} • ${m.childName}</div>
+            <div class="text-xs text-emerald-200/70">Status: ${m.verified ? 'Verified' : 'Pending Verification'}</div>
+          </div>`).join('')
+        : '<p class="text-emerald-200/70">No tickets found for this phone number.</p>';
+    });
+
+    // Admin Modal
+    document.getElementById('open-admin-btn').addEventListener('click', () => {
+      document.getElementById('admin-modal').classList.remove('hidden');
+      document.getElementById('admin-modal').classList.add('flex');
+    });
+    document.getElementById('close-admin-btn').addEventListener('click', () => {
+      document.getElementById('admin-modal').classList.add('hidden');
+      document.getElementById('admin-modal').classList.remove('flex');
+    });
+    document.getElementById('admin-pin-submit').addEventListener('click', () => {
+      if (document.getElementById('admin-pin-input').value === ADMIN_PIN) {
+        document.getElementById('admin-pin-gate').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+      } else {
+        showToast('Incorrect PIN', 'error');
+      }
+    });
+    document.getElementById('admin-save-settings').addEventListener('click', async () => {
+      const newPrice = parseInt(document.getElementById('admin-price-input').value, 10) || 100;
+      const newUpi = document.getElementById('admin-upi-input').value.trim() || 'devanshmadan@ptyes';
+      const newPhase = document.getElementById('admin-phase-override').value;
+      settings = { ...settings, price: newPrice, upiId: newUpi, phaseOverride: newPhase };
+      if (db) await setDoc(doc(db, 'config', 'settings'), settings, { merge: true });
+      updateUpiDetails();
+      updateCountdownsAndRoute();
+      showToast('Settings saved live!');
+    });
+    document.getElementById('admin-phase-override').addEventListener('change', async (e) => {
+      settings.phaseOverride = e.target.value;
+      if (db) await setDoc(doc(db, 'config', 'settings'), { phaseOverride: e.target.value }, { merge: true });
+      latestView = '';
+      updateCountdownsAndRoute();
+    });
+    document.getElementById('admin-search').addEventListener('input', renderAdminTable);
+
+    // Draw Winner
+    document.getElementById('draw-winner-btn').addEventListener('click', async () => {
+      const pool = [];
+      const alreadyWon = new Set(winners.map(w => w.ticket));
+      registrations.forEach(r => {
+        (r.tickets || []).forEach(t => {
+          if (!alreadyWon.has(t)) pool.push({ ticket: t, ...r });
+        });
+      });
+      if (!pool.length) {
+        showToast('No remaining eligible tickets!', 'error');
+        return;
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      document.getElementById('winner-display').innerHTML = `Winner: <strong class="text-amber-300 text-lg">${picked.ticket}</strong> — ${picked.parentName} (${picked.childName})`;
+      confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+      if (db) {
+        await setDoc(doc(collection(db, 'winners')), {
+          ticket: picked.ticket, parentName: picked.parentName,
+          childName: picked.childName, attendeeType: picked.attendeeType,
+          drawnAt: serverTimestamp()
+        });
+      }
+    });
+
+    // Export CSV
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      const rows = [['Tickets', 'Parent Name', 'Child Name', 'Type', 'Phone', 'Email', 'Payer Name', 'Amount', 'Verified']];
+      registrations.forEach(r => {
+        rows.push([
+          `"${(r.tickets || []).join(' ')}"`, `"${r.parentName}"`, `"${r.childName}"`,
+          r.attendeeType, r.phone, r.email || '', `"${r.payerName}"`, r.amount, r.verified ? 'Yes' : 'No'
+        ]);
+      });
+      const blob = new Blob([rows.map(e => e.join(',')).join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'blessings-carnival-lucky-draw.csv';
+      a.click();
+    });
+
+    initApp();
+  </script>
+</body>
+</html>
