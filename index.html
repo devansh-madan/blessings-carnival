@@ -194,7 +194,7 @@
               <div class="text-xs text-emerald-100/85 space-y-1 text-center sm:text-left">
                 <p class="font-semibold text-white">Scan with GPay, PhonePe, or Paytm</p>
                 <p>The exact amount for your selected tickets is pre-filled.</p>
-                <p class="text-amber-300 font-mono select-all pt-1">UPI ID: <span id="display-upi-id">devanshmadan@ptyes</span></p>
+                <p class="text-amber-300 font-mono select-all pt-1">UPI ID: <span id="display-upi-id">paytm.s4etfhw@pty</span></p>
               </div>
             </div>
           </div>
@@ -401,7 +401,7 @@
 
     let db = null;
     let auth = null;
-    let settings = { price: 100, upiId: 'devanshmadan@ptyes', phaseOverride: 'auto', displayName: 'Blessings Play School' };
+    let settings = { price: 100, upiId: 'paytm.s4etfhw@pty', phaseOverride: 'auto', displayName: 'Blessings Play School' };
     let registrations = [];
     let winners = [];
     let latestView = '';
@@ -818,7 +818,7 @@
     });
     document.getElementById('admin-save-settings').addEventListener('click', async () => {
       const newPrice = parseInt(document.getElementById('admin-price-input').value, 10) || 100;
-      const newUpi = document.getElementById('admin-upi-input').value.trim() || 'devanshmadan@ptyes';
+      const newUpi = document.getElementById('admin-upi-input').value.trim() || 'paytm.s4etfhw@pty';
       const newPhase = document.getElementById('admin-phase-override').value;
       settings = { ...settings, price: newPrice, upiId: newUpi, phaseOverride: newPhase };
       if (db) await setDoc(doc(db, 'config', 'settings'), settings, { merge: true });
