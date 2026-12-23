@@ -170,29 +170,47 @@
             <span id="checkout-total" class="text-xl font-bold text-amber-300">₹100</span>
           </div>
 
-          <a id="upi-deep-link-btn" href="upi://pay?pa=devanshmadan@ptyes&pn=Blessings%20Play%20School&am=100.00&cu=INR&tn=1%20Lucky%20Draw%20Ticket" class="w-full gold-gradient text-emerald-950 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition">
+          <button type="button" id="upi-deep-link-btn" class="w-full gold-gradient text-emerald-950 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition">
             <i data-lucide="smartphone" class="w-5 h-5"></i>
             Pay <span id="pay-btn-amount">₹100</span> via UPI App
-          </a>
+          </button>
 
-          <!-- Fallback QR Code -->
-          <div class="flex flex-col sm:flex-row items-center gap-4 pt-3 border-t border-white/10">
-            <div class="bg-white p-2 rounded-xl shrink-0">
-              <img id="upi-qr-img" src="" alt="UPI QR Code" class="w-28 h-28 object-contain" />
-            </div>
-            <div class="text-xs text-emerald-100/85 space-y-1 text-center sm:text-left">
-              <p class="font-semibold text-white">Paying from another phone or iPhone?</p>
-              <p>Scan this QR code with GPay, PhonePe, or Paytm. The exact amount is pre-filled.</p>
-              <p class="text-amber-300 font-mono select-all pt-1">UPI ID: <span id="display-upi-id">devanshmadan@ptyes</span></p>
+          <!-- 25-Second Payment Countdown Banner -->
+          <div id="upi-timer-banner" class="hidden rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-3 text-center text-xs text-amber-100">
+            <span id="upi-timer-text">Completing payment? After paying, return to this tab in <strong id="upi-timer-sec" class="text-amber-300 text-sm">25</strong>s and confirm Step 2 below.</span>
+          </div>
+
+          <!-- Toggle Button for Fallback QR Code & UPI ID -->
+          <div class="pt-1">
+            <button type="button" id="toggle-qr-btn" class="w-full text-xs font-semibold text-emerald-200 hover:text-amber-300 py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center gap-2 transition">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+              <span>Paying from another phone or iPhone? Show QR & UPI ID</span>
+            </button>
+
+            <div id="qr-collapse-panel" class="hidden flex-col sm:flex-row items-center gap-4 pt-4 mt-3 border-t border-white/10">
+              <div class="bg-white p-2 rounded-xl shrink-0">
+                <img id="upi-qr-img" src="" alt="UPI QR Code" class="w-28 h-28 object-contain" />
+              </div>
+              <div class="text-xs text-emerald-100/85 space-y-1 text-center sm:text-left">
+                <p class="font-semibold text-white">Scan with GPay, PhonePe, or Paytm</p>
+                <p>The exact amount for your selected tickets is pre-filled.</p>
+                <p class="text-amber-300 font-mono select-all pt-1">UPI ID: <span id="display-upi-id">devanshmadan@ptyes</span></p>
+              </div>
             </div>
           </div>
 
-          <!-- Confirmation Step -->
-          <div class="pt-3 border-t border-white/10 space-y-3">
+          <!-- Step 2: Confirmation -->
+          <div id="step2-section" class="pt-3 border-t border-white/10 space-y-3 rounded-xl transition-all duration-300">
             <p class="text-sm font-semibold text-amber-200">Step 2: Confirm Your Payment</p>
-            <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Name on UPI Account Used for Payment *</label>
-              <input type="text" id="payerName" required placeholder="Enter payer's full name (for quick verification)" class="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-amber-400" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Payer Name (on UPI) *</label>
+                <input type="text" id="payerName" required placeholder="Full name on UPI account" class="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-amber-400" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Last 4 Digits of UTR (Optional)</label>
+                <input type="text" id="utrLast4" maxlength="4" pattern="[0-9A-Za-z]{4}" placeholder="e.g. 4821" class="w-full rounded-xl bg-black/40 border border-white/15 px-4 py-2.5 text-white placeholder-white/40 focus:outline-none focus:border-amber-400 font-mono" />
+              </div>
             </div>
             <label class="flex items-start gap-2.5 cursor-pointer select-none">
               <input type="checkbox" id="paymentConfirm" required class="mt-1 w-4 h-4 accent-amber-400 rounded" />
@@ -335,7 +353,7 @@
         <div class="bg-black/40 p-5 rounded-2xl border border-amber-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h4 class="font-bold text-amber-300 text-lg">🎲 Draw Lucky Winner</h4>
-            <p id="winner-display" class="text-sm text-emerald-100/80">Click draw to randomly pick from verified tickets.</p>
+            <p id="winner-display" class="text-sm text-emerald-100/80">Click draw to randomly pick from eligible tickets.</p>
           </div>
           <button id="draw-winner-btn" class="gold-gradient text-emerald-950 font-bold px-6 py-3 rounded-xl shadow-lg hover:opacity-95 whitespace-nowrap">
             Draw Winner!
@@ -345,7 +363,7 @@
         <!-- Registrations Table -->
         <div>
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
-            <input type="text" id="admin-search" placeholder="Search name, phone, payer, or XMAS ticket..." class="w-full sm:w-72 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+            <input type="text" id="admin-search" placeholder="Search name, phone, payer, UTR, or XMAS..." class="w-full sm:w-72 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
             <button id="export-csv-btn" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center justify-center gap-2">
               <i data-lucide="download" class="w-4 h-4"></i> Export CSV
             </button>
@@ -357,7 +375,7 @@
                   <th class="p-3">Ticket(s)</th>
                   <th class="p-3">Parent / Child</th>
                   <th class="p-3">Type / Phone</th>
-                  <th class="p-3">Payer Name</th>
+                  <th class="p-3">Payer / UTR</th>
                   <th class="p-3">Amount</th>
                   <th class="p-3">Status</th>
                 </tr>
@@ -387,6 +405,7 @@
     let registrations = [];
     let winners = [];
     let latestView = '';
+    let upiTimerInterval = null;
 
     // Snow effect
     function createSnow() {
@@ -414,27 +433,85 @@
       setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
-    function updateUpiDetails() {
+    function buildUpiUrl() {
       const qty = parseInt(document.getElementById('ticketQty').value || '1', 10);
       const total = qty * settings.price;
       const amtStr = total.toFixed(2);
       const note = encodeURIComponent(`${qty} Lucky Draw Ticket${qty > 1 ? 's' : ''}`);
       const pn = encodeURIComponent(settings.displayName || 'Blessings Play School');
-      const upiUrl = `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${pn}&am=${amtStr}&cu=INR&tn=${note}`;
+      return `upi://pay?pa=${encodeURIComponent(settings.upiId)}&pn=${pn}&am=${amtStr}&cu=INR&tn=${note}`;
+    }
+
+    function updateUpiDetails() {
+      const qty = parseInt(document.getElementById('ticketQty').value || '1', 10);
+      const total = qty * settings.price;
+      const upiUrl = buildUpiUrl();
 
       document.getElementById('checkout-total').textContent = `₹${total}`;
       document.getElementById('pay-btn-amount').textContent = `₹${total}`;
       document.getElementById('display-price').textContent = `₹${settings.price}`;
       document.getElementById('display-upi-id').textContent = settings.upiId;
-      document.getElementById('upi-deep-link-btn').href = upiUrl;
       document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
 
-      // Update dropdown labels
       const sel = document.getElementById('ticketQty');
       Array.from(sel.options).forEach(opt => {
         const v = parseInt(opt.value, 10);
         opt.textContent = `${v} Ticket${v > 1 ? 's' : ''} — ₹${v * settings.price}`;
       });
+    }
+
+    function validateRequiredDetailsBeforePay() {
+      const parentName = document.getElementById('parentName').value.trim();
+      const childName = document.getElementById('childName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const attendeeType = document.getElementById('attendeeType').value;
+
+      if (!parentName) {
+        showToast('Please enter Full Name first.', 'error');
+        document.getElementById('parentName').focus();
+        return false;
+      }
+      if (!childName) {
+        showToast("Please enter Child's Name first.", 'error');
+        document.getElementById('childName').focus();
+        return false;
+      }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        showToast('Please enter a valid 10-digit Phone Number first.', 'error');
+        document.getElementById('phone').focus();
+        return false;
+      }
+      if (!attendeeType) {
+        showToast('Please select School Parent or Guest.', 'error');
+        document.getElementById('attendeeType').focus();
+        return false;
+      }
+      return true;
+    }
+
+    function startUpiReturnTimer() {
+      const banner = document.getElementById('upi-timer-banner');
+      const secEl = document.getElementById('upi-timer-sec');
+      const textEl = document.getElementById('upi-timer-text');
+      const step2 = document.getElementById('step2-section');
+      banner.classList.remove('hidden');
+
+      let remaining = 25;
+      textEl.innerHTML = `Completing payment? After paying, return to this tab in <strong id="upi-timer-sec" class="text-amber-300 text-sm">${remaining}</strong>s and confirm Step 2 below.`;
+
+      if (upiTimerInterval) clearInterval(upiTimerInterval);
+      upiTimerInterval = setInterval(() => {
+        remaining -= 1;
+        const s = document.getElementById('upi-timer-sec');
+        if (remaining > 0) {
+          if (s) s.textContent = remaining;
+        } else {
+          clearInterval(upiTimerInterval);
+          textEl.innerHTML = `✅ Payment done? Enter your <strong>Payer Name</strong>, check the box below, and tap <strong>Submit</strong>!`;
+          step2.classList.add('ring-2', 'ring-amber-400/70', 'p-3', 'bg-amber-400/5');
+          step2.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 1000);
     }
 
     function setView(viewName) {
@@ -506,6 +583,7 @@
         (r.childName || '').toLowerCase().includes(q) ||
         (r.phone || '').includes(q) ||
         (r.payerName || '').toLowerCase().includes(q) ||
+        (r.utrLast4 || '').toLowerCase().includes(q) ||
         (r.tickets || []).join(',').toLowerCase().includes(q)
       );
 
@@ -514,7 +592,10 @@
           <td class="p-3 font-mono font-bold text-amber-300">${(r.tickets || []).join(', ')}</td>
           <td class="p-3"><div class="font-semibold text-white">${r.parentName}</div><div class="text-emerald-200/70">${r.childName}</div></td>
           <td class="p-3"><div>${r.attendeeType || 'Parent'}</div><div class="text-emerald-200/70">${r.phone}</div></td>
-          <td class="p-3 text-white">${r.payerName || '-'}</td>
+          <td class="p-3">
+            <div class="text-white">${r.payerName || '-'}</div>
+            ${r.utrLast4 ? `<div class="text-amber-300/80 font-mono text-[10px]">UTR: ****${r.utrLast4}</div>` : ''}
+          </td>
           <td class="p-3 font-semibold text-amber-200">₹${r.amount}</td>
           <td class="p-3">
             <button data-id="${r.id}" data-verified="${r.verified ? '1' : '0'}" class="toggle-verify-btn px-2.5 py-1 rounded-lg font-semibold text-[11px] ${r.verified ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'}">
@@ -561,7 +642,7 @@
       });
     }
 
-    // Initialize Firebase & Auth with direct blessings-carnival config
+    // Initialize Firebase & Auth
     async function initApp() {
       createSnow();
       lucide.createIcons();
@@ -593,9 +674,40 @@
       setInterval(updateCountdownsAndRoute, 1000);
     }
 
+    // Pay via UPI App button (Strict validation + 25s timer)
+    document.getElementById('upi-deep-link-btn').addEventListener('click', () => {
+      if (!validateRequiredDetailsBeforePay()) return;
+      const upiUrl = buildUpiUrl();
+      startUpiReturnTimer();
+      window.location.href = upiUrl;
+    });
+
+    // Toggle QR Code Panel
+    document.getElementById('toggle-qr-btn').addEventListener('click', () => {
+      const panel = document.getElementById('qr-collapse-panel');
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        panel.classList.add('flex');
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('flex');
+      }
+    });
+
     // Form Submission
     document.getElementById('registration-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!validateRequiredDetailsBeforePay()) return;
+
+      const payerName = document.getElementById('payerName').value.trim();
+      const utrLast4 = document.getElementById('utrLast4').value.trim();
+      if (!payerName) {
+        showToast('Please enter the Payer Name in Step 2.', 'error');
+        document.getElementById('payerName').focus();
+        return;
+      }
+
       const btn = document.getElementById('submit-btn');
       btn.disabled = true;
       btn.textContent = 'Generating Ticket...';
@@ -606,7 +718,6 @@
       const attendeeType = document.getElementById('attendeeType').value;
       const email = document.getElementById('email').value.trim();
       const qty = parseInt(document.getElementById('ticketQty').value, 10);
-      const payerName = document.getElementById('payerName').value.trim();
       const amount = qty * settings.price;
 
       try {
@@ -626,7 +737,7 @@
             const newRegRef = doc(collection(db, 'registrations'));
             tx.set(newRegRef, {
               parentName, childName, phone, attendeeType, email,
-              payerName, qty, amount, tickets: assignedTickets,
+              payerName, utrLast4, qty, amount, tickets: assignedTickets,
               verified: false, createdAt: serverTimestamp()
             });
           });
@@ -639,13 +750,16 @@
             <div class="text-xs uppercase tracking-widest text-amber-200 mb-1">Blessings Play School • Lucky Draw</div>
             <div class="font-mono text-4xl font-extrabold text-amber-300 tracking-wider my-2">${t}</div>
             <div class="text-sm text-white font-semibold">${parentName} • ${childName}</div>
-            <div class="text-xs text-emerald-200/80 mt-1">${attendeeType} • Paid ₹${amount} (Payer: ${payerName})</div>
+            <div class="text-xs text-emerald-200/80 mt-1">${attendeeType} • Paid ₹${amount} (Payer: ${payerName}${utrLast4 ? ` • UTR: ****${utrLast4}` : ''})</div>
           </div>
         `).join('');
 
         setView('ticket');
         confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
         e.target.reset();
+        document.getElementById('upi-timer-banner').classList.add('hidden');
+        document.getElementById('step2-section').classList.remove('ring-2', 'ring-amber-400/70', 'p-3', 'bg-amber-400/5');
+        if (upiTimerInterval) clearInterval(upiTimerInterval);
         updateUpiDetails();
       } catch (err) {
         console.error(err);
@@ -747,11 +861,11 @@
 
     // Export CSV
     document.getElementById('export-csv-btn').addEventListener('click', () => {
-      const rows = [['Tickets', 'Parent Name', 'Child Name', 'Type', 'Phone', 'Email', 'Payer Name', 'Amount', 'Verified']];
+      const rows = [['Tickets', 'Parent Name', 'Child Name', 'Type', 'Phone', 'Email', 'Payer Name', 'UTR Last 4', 'Amount', 'Verified']];
       registrations.forEach(r => {
         rows.push([
           `"${(r.tickets || []).join(' ')}"`, `"${r.parentName}"`, `"${r.childName}"`,
-          r.attendeeType, r.phone, r.email || '', `"${r.payerName}"`, r.amount, r.verified ? 'Yes' : 'No'
+          r.attendeeType, r.phone, r.email || '', `"${r.payerName}"`, r.utrLast4 || '', r.amount, r.verified ? 'Yes' : 'No'
         ]);
       });
       const blob = new Blob([rows.map(e => e.join(',')).join('\n')], { type: 'text/csv' });
