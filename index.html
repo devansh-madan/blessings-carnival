@@ -403,7 +403,7 @@
                   <th class="p-3">Type / Phone</th>
                   <th class="p-3">Payment Method / Payer</th>
                   <th class="p-3">Amount</th>
-                  <th class="p-3">Status</th>
+                  <th class="p-3">Status / Actions</th>
                 </tr>
               </thead>
               <tbody id="admin-table-body" class="divide-y divide-white/10"></tbody>
@@ -455,6 +455,30 @@
         (type === 'error' ? 'bg-red-950/95 border-red-400/50 text-red-100' : 'bg-emerald-950/95 border-amber-400/50 text-amber-100');
       t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 3500);
+    }
+
+    // Helper inside Firestore transaction: re-use recycled ticket numbers first, then increment lastTicket
+    function allocateTicketsInTx(tx, counterRef, counterSnap, qty) {
+      let lastNum = counterSnap.exists() ? (counterSnap.data().lastTicket || 0) : 0;
+      let recycled = counterSnap.exists() && Array.isArray(counterSnap.data().recycledTickets)
+        ? [...counterSnap.data().recycledTickets]
+        : [];
+      // Sort recycled numbers ascending so lowest deleted number is reused first
+      recycled.sort((a, b) => a - b);
+
+      const assigned = [];
+      for (let i = 0; i < qty; i++) {
+        let num;
+        if (recycled.length > 0) {
+          num = recycled.shift();
+        } else {
+          lastNum += 1;
+          num = lastNum;
+        }
+        assigned.push(`XMAS-${String(num).padStart(3, '0')}`);
+      }
+      tx.set(counterRef, { lastTicket: lastNum, recycledTickets: recycled }, { merge: true });
+      return assigned;
     }
 
     function buildUpiUrl() {
@@ -590,13 +614,7 @@
             await runTransaction(db, async (tx) => {
               const counterRef = doc(db, 'config', 'counter');
               const counterSnap = await tx.get(counterRef);
-              let lastNum = counterSnap.exists() ? (counterSnap.data().lastTicket || 0) : 0;
-              const tickets = [];
-              for (let i = 1; i <= qty; i++) {
-                lastNum += 1;
-                tickets.push(`XMAS-${String(lastNum).padStart(3, '0')}`);
-              }
-              tx.set(counterRef, { lastTicket: lastNum }, { merge: true });
+              const tickets = allocateTicketsInTx(tx, counterRef, counterSnap, qty);
               tx.update(doc(db, 'registrations', id), {
                 tickets, verified: true, status: 'approved',
                 payerName: 'Cash at Desk', paymentMethod: 'Cash at Desk'
@@ -643,9 +661,14 @@
           </td>
           <td class="p-3 font-semibold text-amber-200">₹${r.amount}</td>
           <td class="p-3">
-            <button data-id="${r.id}" data-verified="${r.verified ? '1' : '0'}" class="toggle-verify-btn px-2.5 py-1 rounded-lg font-semibold text-[11px] ${r.verified ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'}">
-              ${r.verified ? 'Verified' : 'Pending'}
-            </button>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-id="${r.id}" data-verified="${r.verified ? '1' : '0'}" class="toggle-verify-btn px-2.5 py-1 rounded-lg font-semibold text-[11px] ${r.verified ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' : 'bg-amber-500/20 text-amber-200 border border-amber-400/40'}">
+                ${r.verified ? 'Verified' : 'Pending'}
+              </button>
+              <button data-id="${r.id}" class="delete-fraud-btn px-2 py-1 rounded-lg font-semibold text-[11px] bg-red-900/70 hover:bg-red-700 text-red-100 border border-red-400/40" title="Remove fraudulent entry & recycle ticket number(s)">
+                Remove
+              </button>
+            </div>
           </td>
         </tr>
       `).join('');
@@ -656,6 +679,49 @@
           if (db) {
             await updateDoc(doc(db, 'registrations', btn.dataset.id), { verified: nextVal });
             showToast(nextVal ? 'Marked as Verified!' : 'Marked as Pending');
+          }
+        });
+      });
+
+      // Remove fraudulent/fake entry and recycle its ticket number(s)
+      document.querySelectorAll('.delete-fraud-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.id;
+          const reg = registrations.find(r => r.id === id);
+          if (!reg) return;
+          const ticketList = (reg.tickets || []).join(', ');
+          if (!confirm(`Remove ${reg.parentName} (${ticketList})? Their ticket number(s) will be freed up and reused for new participants.`)) return;
+
+          btn.disabled = true;
+          btn.textContent = 'Removing...';
+          try {
+            await runTransaction(db, async (tx) => {
+              const counterRef = doc(db, 'config', 'counter');
+              const counterSnap = await tx.get(counterRef);
+              let recycled = counterSnap.exists() && Array.isArray(counterSnap.data().recycledTickets)
+                ? [...counterSnap.data().recycledTickets]
+                : [];
+
+              (reg.tickets || []).forEach(t => {
+                const match = String(t).match(/XMAS-(\d+)/i);
+                if (match) {
+                  const num = parseInt(match[1], 10);
+                  if (!isNaN(num) && !recycled.includes(num)) {
+                    recycled.push(num);
+                  }
+                }
+              });
+              recycled.sort((a, b) => a - b);
+
+              tx.set(counterRef, { recycledTickets: recycled }, { merge: true });
+              tx.delete(doc(db, 'registrations', id));
+            });
+            showToast(`Removed & freed up ${ticketList} for reuse!`);
+          } catch (err) {
+            console.error(err);
+            showToast('Could not remove participant.', 'error');
+            btn.disabled = false;
+            btn.textContent = 'Remove';
           }
         });
       });
@@ -829,12 +895,7 @@
         await runTransaction(db, async (tx) => {
           const counterRef = doc(db, 'config', 'counter');
           const counterSnap = await tx.get(counterRef);
-          let lastNum = counterSnap.exists() ? (counterSnap.data().lastTicket || 0) : 0;
-          for (let i = 1; i <= qty; i++) {
-            lastNum += 1;
-            assignedTickets.push(`XMAS-${String(lastNum).padStart(3, '0')}`);
-          }
-          tx.set(counterRef, { lastTicket: lastNum }, { merge: true });
+          assignedTickets = allocateTicketsInTx(tx, counterRef, counterSnap, qty);
           const newRegRef = doc(collection(db, 'registrations'));
           tx.set(newRegRef, {
             parentName, childName, phone, attendeeType, email,
