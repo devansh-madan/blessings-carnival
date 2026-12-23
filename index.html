@@ -74,7 +74,7 @@
         Blessings Play School
       </h1>
       <p class="text-emerald-100/90 text-base sm:text-lg font-medium">
-        Grand Lucky Draw • 10:30 AM – 12:30 PM IST
+        Grand Lucky Draw • 10:30 AM – 1:00 PM IST
       </p>
     </header>
 
@@ -84,8 +84,8 @@
       <div><div id="mini-hrs" class="text-2xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Hrs</div></div>
       <div><div id="mini-min" class="text-2xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Min</div></div>
       <div><div id="mini-sec" class="text-2xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Sec</div></div>
-      <div class="col-span-2 sm:col-span-4 border-t border-white/10 pt-3 mt-1 flex items-center justify-between text-sm px-2">
-        <span class="text-emerald-100/90 flex items-center gap-1.5">
+      <div class="col-span-2 sm:col-span-4 border-t border-white/10 pt-3 mt-1 flex items-center justify-center text-sm px-2">
+        <span class="hidden text-emerald-100/90 items-center gap-1.5">
           <i data-lucide="ticket" class="w-4 h-4 text-amber-400"></i> Coupons Issued:
           <strong id="total-issued" class="text-white">0</strong>
         </span>
@@ -256,7 +256,7 @@
         🔴 Live Now • Lucky Draw Active
       </div>
       <h2 class="font-serif-display text-3xl sm:text-4xl font-bold gold-text mb-2">Grand Draw In Progress!</h2>
-      <p class="text-emerald-100/80 text-sm mb-6">The carnival lucky draw runs until 12:30 PM IST.</p>
+      <p class="text-emerald-100/80 text-sm mb-6">The carnival lucky draw runs until 1:00 PM IST.</p>
       <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto mb-8">
         <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4"><div id="live-hrs" class="text-3xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase text-emerald-200">Hours</div></div>
         <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4"><div id="live-min" class="text-3xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase text-emerald-200">Minutes</div></div>
@@ -332,7 +332,7 @@
         <button id="close-admin-btn" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
       </div>
 
-      <!-- PIN Gate (No password hint displayed) -->
+      <!-- PIN Gate -->
       <div id="admin-pin-gate" class="max-w-xs mx-auto py-8 text-center">
         <p class="text-sm text-emerald-200 mb-3">Enter Admin PIN</p>
         <input type="password" id="admin-pin-input" placeholder="••••" class="w-full text-center tracking-widest text-xl rounded-xl bg-black/40 border border-white/20 px-4 py-3 text-white mb-3 focus:outline-none focus:border-amber-400" />
@@ -421,7 +421,7 @@
     import { getFirestore, collection, doc, onSnapshot, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const EVENT_START = new Date('2026-12-24T10:30:00+05:30').getTime();
-    const EVENT_END   = new Date('2026-12-24T12:30:00+05:30').getTime();
+    const EVENT_END   = new Date('2026-12-24T13:00:00+05:30').getTime();
     const ADMIN_PIN   = '2412';
 
     let db = null;
@@ -678,7 +678,8 @@
         const totalCoupons = registrations
           .filter(r => r.status !== 'pending_cash')
           .reduce((acc, r) => acc + (r.tickets ? r.tickets.length : 0), 0);
-        document.getElementById('total-issued').textContent = totalCoupons;
+        const totalIssuedEl = document.getElementById('total-issued');
+        if (totalIssuedEl) totalIssuedEl.textContent = totalCoupons;
         renderAdminCashList();
         renderAdminTable();
       });
