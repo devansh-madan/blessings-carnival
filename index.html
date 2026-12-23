@@ -50,10 +50,9 @@
 </head>
 <body class="relative flex flex-col min-h-screen">
 
-  <!-- Snow Background -->
   <div id="snow-container" class="snow-container"></div>
 
-  <!-- Toast Notification -->
+  <!-- Toast -->
   <div id="toast" class="fixed top-4 right-4 z-50 hidden transform transition-all duration-300 max-w-xs">
     <div id="toast-inner" class="px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium flex items-center gap-2 bg-emerald-950/95 border-emerald-500/40 text-emerald-100"></div>
   </div>
@@ -64,7 +63,6 @@
     <p class="text-amber-200 font-medium tracking-wide">Loading Christmas Carnival...</p>
   </div>
 
-  <!-- Main Content Wrapper -->
   <main class="relative z-10 flex-grow w-full max-w-2xl mx-auto px-4 py-8">
 
     <!-- Header -->
@@ -82,22 +80,10 @@
 
     <!-- Live Stats Bar -->
     <div class="glass-card rounded-2xl p-4 sm:p-5 mb-6 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center shadow-xl">
-      <div>
-        <div id="mini-days" class="text-2xl font-bold text-amber-300">00</div>
-        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Days</div>
-      </div>
-      <div>
-        <div id="mini-hrs" class="text-2xl font-bold text-amber-300">00</div>
-        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Hrs</div>
-      </div>
-      <div>
-        <div id="mini-min" class="text-2xl font-bold text-amber-300">00</div>
-        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Min</div>
-      </div>
-      <div>
-        <div id="mini-sec" class="text-2xl font-bold text-amber-300">00</div>
-        <div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Sec</div>
-      </div>
+      <div><div id="mini-days" class="text-2xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Days</div></div>
+      <div><div id="mini-hrs" class="text-2xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Hrs</div></div>
+      <div><div id="mini-min" class="text-2xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Min</div></div>
+      <div><div id="mini-sec" class="text-2xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase tracking-wider text-emerald-200/80">Sec</div></div>
       <div class="col-span-2 sm:col-span-4 border-t border-white/10 pt-3 mt-1 flex items-center justify-between text-sm px-2">
         <span class="text-emerald-100/90 flex items-center gap-1.5">
           <i data-lucide="ticket" class="w-4 h-4 text-amber-400"></i> Coupons Issued:
@@ -110,7 +96,6 @@
       </div>
     </div>
 
-    <!-- Lookup Button -->
     <button id="open-lookup-btn" class="w-full glass-card hover:bg-white/10 transition rounded-xl py-3 px-4 mb-6 text-sm font-medium text-amber-200 flex items-center justify-center gap-2">
       <i data-lucide="search" class="w-4 h-4"></i> Already registered? Find my ticket
     </button>
@@ -118,7 +103,7 @@
     <!-- VIEW 1: REGISTRATION FORM -->
     <section id="view-register" class="glass-card rounded-3xl p-6 sm:p-8 shadow-2xl border border-amber-400/20">
       <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-white mb-1">Register for Lucky Draw</h2>
-      <p class="text-sm text-emerald-200/80 mb-6">Fill in your details, pay via UPI, and get your instant <span class="text-amber-300 font-semibold">XMAS-XXX</span> ticket!</p>
+      <p class="text-sm text-emerald-200/80 mb-6">Fill in your details, then pay via QR/UPI or at the carnival desk.</p>
 
       <form id="registration-form" class="space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -163,45 +148,41 @@
           </div>
         </div>
 
-        <!-- Dynamic UPI Payment Section -->
+        <!-- Payment Options Box -->
         <div class="mt-6 p-5 rounded-2xl bg-black/30 border border-amber-400/30 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold text-amber-200">Step 1: Pay Total Amount via UPI</span>
-            <span id="checkout-total" class="text-xl font-bold text-amber-300">₹100</span>
+            <span class="text-sm font-semibold text-amber-200">Total Amount to Pay</span>
+            <span id="checkout-total" class="text-2xl font-bold text-amber-300">₹100</span>
           </div>
 
-          <button type="button" id="upi-deep-link-btn" class="w-full gold-gradient text-emerald-950 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition">
-            <i data-lucide="smartphone" class="w-5 h-5"></i>
-            Pay <span id="pay-btn-amount">₹100</span> via UPI App
-          </button>
-
-          <!-- 25-Second Payment Countdown Banner -->
-          <div id="upi-timer-banner" class="hidden rounded-xl bg-amber-500/15 border border-amber-400/40 px-4 py-3 text-center text-xs text-amber-100">
-            <span id="upi-timer-text">Completing payment? After paying, return to this tab in <strong id="upi-timer-sec" class="text-amber-300 text-sm">25</strong>s and confirm Step 2 below.</span>
-          </div>
-
-          <!-- Toggle Button for Fallback QR Code & UPI ID -->
-          <div class="pt-1">
-            <button type="button" id="toggle-qr-btn" class="w-full text-xs font-semibold text-emerald-200 hover:text-amber-300 py-2 px-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center gap-2 transition">
-              <i data-lucide="qr-code" class="w-4 h-4"></i>
-              <span>Paying from another phone or iPhone? Show QR & UPI ID</span>
-            </button>
-
-            <div id="qr-collapse-panel" class="hidden flex-col sm:flex-row items-center gap-4 pt-4 mt-3 border-t border-white/10">
-              <div class="bg-white p-2 rounded-xl shrink-0">
-                <img id="upi-qr-img" src="" alt="UPI QR Code" class="w-28 h-28 object-contain" />
-              </div>
-              <div class="text-xs text-emerald-100/85 space-y-1 text-center sm:text-left">
-                <p class="font-semibold text-white">Scan with GPay, PhonePe, or Paytm</p>
-                <p>The exact amount for your selected tickets is pre-filled.</p>
-                <p class="text-amber-300 font-mono select-all pt-1">UPI ID: <span id="display-upi-id">paytm.s4etfhw@pty</span></p>
+          <!-- Always-Visible QR & Copyable UPI ID -->
+          <div class="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-black/30 border border-white/10">
+            <div class="bg-white p-2 rounded-xl shrink-0">
+              <img id="upi-qr-img" src="" alt="UPI QR Code" class="w-32 h-32 object-contain" />
+            </div>
+            <div class="text-xs text-emerald-100/90 space-y-2 text-center sm:text-left w-full">
+              <p class="font-bold text-white text-sm">Scan & Pay with any UPI App</p>
+              <p class="text-emerald-200/80">GPay, PhonePe, Paytm, or BHIM. Or copy our UPI ID below:</p>
+              <div class="flex items-center gap-2 justify-center sm:justify-start">
+                <span id="display-upi-id" class="font-mono text-amber-300 bg-black/50 border border-amber-400/30 px-2.5 py-1.5 rounded-lg select-all">devanshmadan@ptyes</span>
+                <button type="button" id="copy-upi-btn" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+                </button>
               </div>
             </div>
           </div>
 
-          <!-- Step 2: Confirmation -->
-          <div id="step2-section" class="pt-3 border-t border-white/10 space-y-3 rounded-xl transition-all duration-300">
-            <p class="text-sm font-semibold text-amber-200">Step 2: Confirm Your Payment</p>
+          <!-- Confirm Online UPI Payment -->
+          <div id="step2-section" class="pt-3 border-t border-white/10 space-y-3">
+            <p class="text-sm font-semibold text-amber-200">Already paid via QR / UPI? Confirm below:</p>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">How did you pay? *</label>
+              <select id="upiMethod" required class="w-full rounded-xl bg-[#0d2818] border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                <option value="Website QR Scan">Scanned QR on this Website</option>
+                <option value="UPI ID Transfer">Paid using UPI ID (devanshmadan@ptyes)</option>
+                <option value="UPI at Desk (QR Standee)">Scanned QR Standee at Desk</option>
+              </select>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-emerald-200 mb-1.5">Payer Name (on UPI) *</label>
@@ -217,13 +198,43 @@
               <span class="text-xs text-emerald-100/90 leading-relaxed">I confirm that I have completed the UPI payment for the selected number of tickets.</span>
             </label>
           </div>
-        </div>
 
-        <button type="submit" id="submit-btn" class="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-4 rounded-xl shadow-xl transition flex items-center justify-center gap-2 text-base">
-          <i data-lucide="sparkles" class="w-5 h-5"></i>
-          Submit & Get My Lucky Draw Ticket
-        </button>
+          <button type="submit" id="submit-btn" class="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-4 rounded-xl shadow-xl transition flex items-center justify-center gap-2 text-base">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            Submit & Get My Lucky Draw Ticket
+          </button>
+
+          <!-- Pay at Desk Button -->
+          <div class="relative flex py-1 items-center">
+            <div class="flex-grow border-t border-white/15"></div>
+            <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-emerald-200/60">or</span>
+            <div class="flex-grow border-t border-white/15"></div>
+          </div>
+
+          <button type="button" id="open-desk-btn" class="w-full gold-gradient text-emerald-950 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:opacity-95 transition">
+            <i data-lucide="store" class="w-5 h-5"></i>
+            Pay at Carnival Desk (Cash / Scan QR)
+          </button>
+        </div>
       </form>
+    </section>
+
+    <!-- VIEW 1B: WAITING FOR CASH APPROVAL -->
+    <section id="view-pending-cash" class="hidden-view glass-card rounded-3xl p-6 sm:p-8 text-center shadow-2xl border border-amber-400/40">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-300 animate-pulse">
+        <i data-lucide="clock" class="w-9 h-9"></i>
+      </div>
+      <h2 class="font-serif-display text-2xl sm:text-3xl font-bold text-amber-300 mb-2">Pending Desk Approval</h2>
+      <p class="text-sm text-emerald-100/90 mb-5">Please pay <strong id="pending-amount" class="text-amber-300">₹100</strong> in cash at the <strong>Blessings Play School Carnival Desk</strong>.</p>
+      <div class="bg-black/30 rounded-2xl p-4 border border-white/10 text-sm space-y-1 mb-6">
+        <div>Name: <strong id="pending-name" class="text-white"></strong></div>
+        <div>Child: <strong id="pending-child" class="text-white"></strong></div>
+        <div>Tickets Requested: <strong id="pending-qty" class="text-amber-300"></strong></div>
+        <p class="text-xs text-emerald-200/70 pt-2">Keep this screen open — your <strong>XMAS-XXX</strong> ticket will appear automatically as soon as the desk approves your cash payment!</p>
+      </div>
+      <button id="cancel-pending-btn" class="w-full bg-white/10 hover:bg-white/20 text-white font-semibold py-3 rounded-xl transition text-sm">
+        Back to Registration
+      </button>
     </section>
 
     <!-- VIEW 2: TICKET CONFIRMATION -->
@@ -233,45 +244,27 @@
       </div>
       <h2 class="font-serif-display text-3xl font-bold text-amber-300 mb-1">You're Registered!</h2>
       <p class="text-sm text-emerald-100/80 mb-6">Please take a screenshot of your lucky draw coupon below.</p>
-
       <div id="ticket-cards-container" class="space-y-4 mb-6"></div>
-
       <button id="register-another-btn" class="w-full bg-white/10 hover:bg-white/20 text-white font-semibold py-3 rounded-xl transition">
         Register Another Ticket
       </button>
     </section>
 
-    <!-- VIEW 3: LIVE COUNTDOWN (10:30 AM - 12:30 PM) -->
+    <!-- VIEW 3: LIVE COUNTDOWN -->
     <section id="view-countdown" class="hidden-view glass-card rounded-3xl p-6 sm:p-10 text-center shadow-2xl border border-amber-400/30">
       <div class="inline-block px-4 py-1 rounded-full bg-red-600/80 text-white text-xs font-bold uppercase tracking-widest mb-4 animate-pulse">
         🔴 Live Now • Lucky Draw Active
       </div>
       <h2 class="font-serif-display text-3xl sm:text-4xl font-bold gold-text mb-2">Grand Draw In Progress!</h2>
       <p class="text-emerald-100/80 text-sm mb-6">The carnival lucky draw runs until 12:30 PM IST.</p>
-
       <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto mb-8">
-        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4">
-          <div id="live-hrs" class="text-3xl font-bold text-amber-300">00</div>
-          <div class="text-[11px] uppercase text-emerald-200">Hours</div>
-        </div>
-        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4">
-          <div id="live-min" class="text-3xl font-bold text-amber-300">00</div>
-          <div class="text-[11px] uppercase text-emerald-200">Minutes</div>
-        </div>
-        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4">
-          <div id="live-sec" class="text-3xl font-bold text-amber-300">00</div>
-          <div class="text-[11px] uppercase text-emerald-200">Seconds</div>
-        </div>
+        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4"><div id="live-hrs" class="text-3xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase text-emerald-200">Hours</div></div>
+        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4"><div id="live-min" class="text-3xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase text-emerald-200">Minutes</div></div>
+        <div class="bg-black/40 border border-amber-400/20 rounded-2xl p-4"><div id="live-sec" class="text-3xl font-bold text-amber-300">00</div><div class="text-[11px] uppercase text-emerald-200">Seconds</div></div>
       </div>
-
-      <!-- Winners Broadcast -->
       <div class="bg-black/30 rounded-2xl p-5 border border-amber-400/20 text-left">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-amber-300 mb-3 flex items-center gap-2">
-          <i data-lucide="trophy" class="w-4 h-4"></i> Announced Winners
-        </h3>
-        <div id="public-winners-list" class="space-y-2 text-sm text-emerald-100/80">
-          <p class="italic">Winners will appear here live as they are drawn...</p>
-        </div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-amber-300 mb-3 flex items-center gap-2"><i data-lucide="trophy" class="w-4 h-4"></i> Announced Winners</h3>
+        <div id="public-winners-list" class="space-y-2 text-sm text-emerald-100/80"><p class="italic">Winners will appear here live as they are drawn...</p></div>
       </div>
     </section>
 
@@ -285,13 +278,36 @@
 
   </main>
 
-  <!-- Footer with Discreet Admin Lock -->
   <footer class="relative z-10 py-6 text-center text-xs text-emerald-200/60">
     <p>© 2026 Blessings Play School • Christmas Carnival</p>
     <button id="open-admin-btn" class="mt-2 inline-flex items-center gap-1 hover:text-amber-300 transition">
       <i data-lucide="lock" class="w-3.5 h-3.5"></i> Admin
     </button>
   </footer>
+
+  <!-- Pay at Desk Modal -->
+  <div id="desk-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+    <div class="glass-card bg-[#0d2818] rounded-3xl p-6 max-w-sm w-full border border-amber-400/30 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-display text-xl font-bold text-amber-300">Pay at Carnival Desk</h3>
+        <button id="close-desk-btn" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-emerald-100/85">How would you like to pay <strong id="desk-modal-amount" class="text-amber-300">₹100</strong>?</p>
+
+      <button type="button" id="choose-cash-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+        <i data-lucide="banknote" class="w-5 h-5"></i> Pay Cash at Desk
+      </button>
+
+      <button type="button" id="choose-upi-desk-btn" class="w-full bg-white/10 hover:bg-white/20 border border-amber-400/40 text-amber-200 font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition">
+        <i data-lucide="qr-code" class="w-5 h-5"></i> Pay by UPI (Scan Desk QR)
+      </button>
+
+      <div id="desk-upi-hint" class="hidden rounded-xl bg-black/40 border border-amber-400/30 p-3 text-xs text-emerald-100/90 space-y-1">
+        <p class="font-semibold text-amber-300">Open GPay, PhonePe, or Paytm on your phone and scan the QR standee at the desk.</p>
+        <p>Once paid, close this popup, fill in your <strong>Payer Name</strong> + checkbox, and tap <strong>Submit</strong>.</p>
+      </div>
+    </div>
+  </div>
 
   <!-- Ticket Lookup Modal -->
   <div id="lookup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
@@ -316,16 +332,16 @@
         <button id="close-admin-btn" class="text-white/60 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
       </div>
 
-      <!-- PIN Gate -->
+      <!-- PIN Gate (No password hint displayed) -->
       <div id="admin-pin-gate" class="max-w-xs mx-auto py-8 text-center">
-        <p class="text-sm text-emerald-200 mb-3">Enter Admin PIN (default: 2412)</p>
-        <input type="password" id="admin-pin-input" placeholder="Enter PIN" class="w-full text-center tracking-widest text-xl rounded-xl bg-black/40 border border-white/20 px-4 py-3 text-white mb-3 focus:outline-none focus:border-amber-400" />
+        <p class="text-sm text-emerald-200 mb-3">Enter Admin PIN</p>
+        <input type="password" id="admin-pin-input" placeholder="••••" class="w-full text-center tracking-widest text-xl rounded-xl bg-black/40 border border-white/20 px-4 py-3 text-white mb-3 focus:outline-none focus:border-amber-400" />
         <button id="admin-pin-submit" class="w-full gold-gradient text-emerald-950 font-bold py-3 rounded-xl">Unlock</button>
       </div>
 
       <!-- Admin Dashboard -->
       <div id="admin-dashboard" class="hidden space-y-6">
-        <!-- Controls -->
+        <!-- Settings -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
             <label class="block text-xs uppercase text-emerald-200 mb-1">Active View Override</label>
@@ -338,14 +354,24 @@
           </div>
           <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
             <label class="block text-xs uppercase text-emerald-200 mb-1">Ticket Price (₹)</label>
-            <div class="flex gap-2">
-              <input type="number" id="admin-price-input" class="w-full rounded-lg bg-black/40 border border-white/20 px-3 py-2 text-sm text-white" />
-              <button id="admin-save-settings" class="bg-amber-500 text-emerald-950 font-bold px-3 rounded-lg text-xs">Save</button>
-            </div>
+            <input type="number" id="admin-price-input" value="100" class="w-full rounded-lg bg-black/40 border border-white/20 px-3 py-2 text-sm text-white" />
           </div>
           <div class="bg-black/30 p-4 rounded-2xl border border-white/10">
             <label class="block text-xs uppercase text-emerald-200 mb-1">UPI ID</label>
-            <input type="text" id="admin-upi-input" class="w-full rounded-lg bg-black/40 border border-white/20 px-3 py-2 text-sm text-white" />
+            <div class="flex gap-2">
+              <input type="text" id="admin-upi-input" value="devanshmadan@ptyes" class="w-full rounded-lg bg-black/40 border border-white/20 px-3 py-2 text-sm text-white" />
+              <button id="admin-save-settings" class="bg-amber-500 text-emerald-950 font-bold px-3 rounded-lg text-xs">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending Cash Approvals -->
+        <div class="bg-amber-500/10 p-4 rounded-2xl border border-amber-400/40">
+          <h4 class="font-bold text-amber-300 text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+            <i data-lucide="banknote" class="w-4 h-4"></i> Pending Cash Approvals (<span id="pending-cash-count">0</span>)
+          </h4>
+          <div id="admin-cash-list" class="space-y-2 max-h-56 overflow-y-auto text-xs">
+            <p class="text-emerald-200/70 italic">No pending cash requests.</p>
           </div>
         </div>
 
@@ -353,19 +379,19 @@
         <div class="bg-black/40 p-5 rounded-2xl border border-amber-400/30 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h4 class="font-bold text-amber-300 text-lg">🎲 Draw Lucky Winner</h4>
-            <p id="winner-display" class="text-sm text-emerald-100/80">Click draw to randomly pick from eligible tickets.</p>
+            <p id="winner-display" class="text-sm text-emerald-100/80">Click draw to randomly pick from issued tickets.</p>
           </div>
           <button id="draw-winner-btn" class="gold-gradient text-emerald-950 font-bold px-6 py-3 rounded-xl shadow-lg hover:opacity-95 whitespace-nowrap">
             Draw Winner!
           </button>
         </div>
 
-        <!-- Registrations Table -->
+        <!-- Issued Registrations Table -->
         <div>
           <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
-            <input type="text" id="admin-search" placeholder="Search name, phone, payer, UTR, or XMAS..." class="w-full sm:w-72 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
+            <input type="text" id="admin-search" placeholder="Search name, phone, payer, method, UTR..." class="w-full sm:w-72 rounded-xl bg-black/40 border border-white/15 px-3 py-2 text-sm text-white" />
             <button id="export-csv-btn" class="w-full sm:w-auto bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-4 py-2 rounded-xl text-sm flex items-center justify-center gap-2">
-              <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+              <i data-lucide="download" class="w-4 h-4"></i> Export CSV for Google Sheets
             </button>
           </div>
           <div class="overflow-x-auto max-h-80 overflow-y-auto rounded-xl border border-white/10">
@@ -375,7 +401,7 @@
                   <th class="p-3">Ticket(s)</th>
                   <th class="p-3">Parent / Child</th>
                   <th class="p-3">Type / Phone</th>
-                  <th class="p-3">Payer / UTR</th>
+                  <th class="p-3">Payment Method / Payer</th>
                   <th class="p-3">Amount</th>
                   <th class="p-3">Status</th>
                 </tr>
@@ -388,26 +414,24 @@
     </div>
   </div>
 
-  <!-- Firebase Module Script -->
+  <!-- Firebase Module -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, onSnapshot, runTransaction, updateDoc, setDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, onSnapshot, runTransaction, updateDoc, deleteDoc, setDoc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Event Timestamps (Dec 24, 2026, 10:30 AM - 12:30 PM IST)
     const EVENT_START = new Date('2026-12-24T10:30:00+05:30').getTime();
     const EVENT_END   = new Date('2026-12-24T12:30:00+05:30').getTime();
     const ADMIN_PIN   = '2412';
 
     let db = null;
     let auth = null;
-    let settings = { price: 100, upiId: 'paytm.s4etfhw@pty', phaseOverride: 'auto', displayName: 'Blessings Play School' };
+    let settings = { price: 100, upiId: 'devanshmadan@ptyes', phaseOverride: 'auto', displayName: 'Blessings Play School' };
     let registrations = [];
     let winners = [];
     let latestView = '';
-    let upiTimerInterval = null;
+    let activePendingUnsub = null;
 
-    // Snow effect
     function createSnow() {
       const container = document.getElementById('snow-container');
       const flakes = ['❄', '❅', '•'];
@@ -448,10 +472,10 @@
       const upiUrl = buildUpiUrl();
 
       document.getElementById('checkout-total').textContent = `₹${total}`;
-      document.getElementById('pay-btn-amount').textContent = `₹${total}`;
+      document.getElementById('desk-modal-amount').textContent = `₹${total}`;
       document.getElementById('display-price').textContent = `₹${settings.price}`;
       document.getElementById('display-upi-id').textContent = settings.upiId;
-      document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+      document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiUrl)}`;
 
       const sel = document.getElementById('ticketQty');
       Array.from(sel.options).forEach(opt => {
@@ -460,64 +484,33 @@
       });
     }
 
-    function validateRequiredDetailsBeforePay() {
+    function validateRequiredDetails() {
       const parentName = document.getElementById('parentName').value.trim();
       const childName = document.getElementById('childName').value.trim();
       const phone = document.getElementById('phone').value.trim();
-      const attendeeType = document.getElementById('attendeeType').value;
-
-      if (!parentName) {
-        showToast('Please enter Full Name first.', 'error');
-        document.getElementById('parentName').focus();
-        return false;
-      }
-      if (!childName) {
-        showToast("Please enter Child's Name first.", 'error');
-        document.getElementById('childName').focus();
-        return false;
-      }
-      if (!/^[0-9]{10}$/.test(phone)) {
-        showToast('Please enter a valid 10-digit Phone Number first.', 'error');
-        document.getElementById('phone').focus();
-        return false;
-      }
-      if (!attendeeType) {
-        showToast('Please select School Parent or Guest.', 'error');
-        document.getElementById('attendeeType').focus();
-        return false;
-      }
+      if (!parentName) { showToast('Please enter Full Name first.', 'error'); document.getElementById('parentName').focus(); return false; }
+      if (!childName) { showToast("Please enter Child's Name first.", 'error'); document.getElementById('childName').focus(); return false; }
+      if (!/^[0-9]{10}$/.test(phone)) { showToast('Please enter a valid 10-digit Phone Number.', 'error'); document.getElementById('phone').focus(); return false; }
       return true;
     }
 
-    function startUpiReturnTimer() {
-      const banner = document.getElementById('upi-timer-banner');
-      const secEl = document.getElementById('upi-timer-sec');
-      const textEl = document.getElementById('upi-timer-text');
-      const step2 = document.getElementById('step2-section');
-      banner.classList.remove('hidden');
-
-      let remaining = 25;
-      textEl.innerHTML = `Completing payment? After paying, return to this tab in <strong id="upi-timer-sec" class="text-amber-300 text-sm">${remaining}</strong>s and confirm Step 2 below.`;
-
-      if (upiTimerInterval) clearInterval(upiTimerInterval);
-      upiTimerInterval = setInterval(() => {
-        remaining -= 1;
-        const s = document.getElementById('upi-timer-sec');
-        if (remaining > 0) {
-          if (s) s.textContent = remaining;
-        } else {
-          clearInterval(upiTimerInterval);
-          textEl.innerHTML = `✅ Payment done? Enter your <strong>Payer Name</strong>, check the box below, and tap <strong>Submit</strong>!`;
-          step2.classList.add('ring-2', 'ring-amber-400/70', 'p-3', 'bg-amber-400/5');
-          step2.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      }, 1000);
+    function showTicketsUI(tickets, parentName, childName, attendeeType, amount, payerText) {
+      document.getElementById('ticket-cards-container').innerHTML = tickets.map(t => `
+        <div class="bg-gradient-to-br from-red-900 to-emerald-950 border-2 border-dashed border-amber-400 rounded-2xl p-5 shadow-xl">
+          <div class="text-xs uppercase tracking-widest text-amber-200 mb-1">Blessings Play School • Lucky Draw</div>
+          <div class="font-mono text-4xl font-extrabold text-amber-300 tracking-wider my-2">${t}</div>
+          <div class="text-sm text-white font-semibold">${parentName} • ${childName}</div>
+          <div class="text-xs text-emerald-200/80 mt-1">${attendeeType} • Paid ₹${amount} (${payerText})</div>
+        </div>
+      `).join('');
+      setView('ticket');
+      confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
     }
 
     function setView(viewName) {
       if (latestView === viewName) return;
       latestView = viewName;
-      ['view-register', 'view-ticket', 'view-countdown', 'view-ended'].forEach(id => {
+      ['view-register', 'view-pending-cash', 'view-ticket', 'view-countdown', 'view-ended'].forEach(id => {
         document.getElementById(id).classList.add('hidden-view');
       });
       document.getElementById(`view-${viewName}`).classList.remove('hidden-view');
@@ -532,13 +525,8 @@
       const now = Date.now();
       let target = EVENT_START;
       let autoPhase = 'register';
-
-      if (now >= EVENT_START && now < EVENT_END) {
-        autoPhase = 'countdown';
-        target = EVENT_END;
-      } else if (now >= EVENT_END) {
-        autoPhase = 'ended';
-      }
+      if (now >= EVENT_START && now < EVENT_END) { autoPhase = 'countdown'; target = EVENT_END; }
+      else if (now >= EVENT_END) { autoPhase = 'ended'; }
 
       const diff = Math.max(0, target - now);
       const d = Math.floor(diff / (1000 * 60 * 60 * 24));
@@ -555,7 +543,7 @@
       document.getElementById('live-sec').textContent = String(s).padStart(2, '0');
 
       const activePhase = settings.phaseOverride === 'auto' ? autoPhase : settings.phaseOverride;
-      if (latestView !== 'ticket') {
+      if (latestView !== 'ticket' && latestView !== 'pending-cash') {
         setView(activePhase);
       }
     }
@@ -564,25 +552,81 @@
       const html = winners.length
         ? winners.map((w, i) => `
             <div class="flex items-center justify-between bg-amber-400/10 border border-amber-400/30 rounded-xl px-4 py-2.5">
-              <div>
-                <span class="font-bold text-amber-300">#${i + 1} • ${w.ticket}</span>
-                <span class="text-white ml-2">${w.parentName} (${w.childName})</span>
-              </div>
+              <div><span class="font-bold text-amber-300">#${i + 1} • ${w.ticket}</span><span class="text-white ml-2">${w.parentName} (${w.childName})</span></div>
               <span class="text-xs text-emerald-200">${w.attendeeType || 'Guest'}</span>
             </div>`).join('')
         : '<p class="italic text-emerald-200/70">Winners will appear here live as they are drawn...</p>';
-
       document.getElementById('public-winners-list').innerHTML = html;
       document.getElementById('ended-winners-list').innerHTML = html;
     }
 
+    function renderAdminCashList() {
+      const pending = registrations.filter(r => r.status === 'pending_cash');
+      document.getElementById('pending-cash-count').textContent = pending.length;
+      if (!pending.length) {
+        document.getElementById('admin-cash-list').innerHTML = '<p class="text-emerald-200/70 italic">No pending cash requests.</p>';
+        return;
+      }
+      document.getElementById('admin-cash-list').innerHTML = pending.map(r => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-black/40 border border-amber-400/30 rounded-xl p-3">
+          <div>
+            <div class="font-bold text-white">${r.parentName} <span class="text-emerald-200/80 font-normal">(${r.childName} • ${r.phone})</span></div>
+            <div class="text-amber-300">${r.qty} Ticket(s) — Collect <strong>₹${r.amount}</strong> Cash</div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button data-id="${r.id}" data-qty="${r.qty}" class="approve-cash-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg">Approve & Issue</button>
+            <button data-id="${r.id}" class="reject-cash-btn bg-red-900/70 hover:bg-red-800 text-red-200 font-semibold px-2.5 py-1.5 rounded-lg">Reject</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.approve-cash-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          btn.textContent = 'Approving...';
+          const id = btn.dataset.id;
+          const qty = parseInt(btn.dataset.qty, 10) || 1;
+          try {
+            await runTransaction(db, async (tx) => {
+              const counterRef = doc(db, 'config', 'counter');
+              const counterSnap = await tx.get(counterRef);
+              let lastNum = counterSnap.exists() ? (counterSnap.data().lastTicket || 0) : 0;
+              const tickets = [];
+              for (let i = 1; i <= qty; i++) {
+                lastNum += 1;
+                tickets.push(`XMAS-${String(lastNum).padStart(3, '0')}`);
+              }
+              tx.set(counterRef, { lastTicket: lastNum }, { merge: true });
+              tx.update(doc(db, 'registrations', id), {
+                tickets, verified: true, status: 'approved',
+                payerName: 'Cash at Desk', paymentMethod: 'Cash at Desk'
+              });
+            });
+            showToast('Cash approved & ticket issued!');
+          } catch (err) {
+            console.error(err);
+            showToast('Failed to approve cash.', 'error');
+          }
+        });
+      });
+
+      document.querySelectorAll('.reject-cash-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          await deleteDoc(doc(db, 'registrations', btn.dataset.id));
+          showToast('Cash request removed.');
+        });
+      });
+    }
+
     function renderAdminTable() {
       const q = (document.getElementById('admin-search').value || '').toLowerCase();
-      const filtered = registrations.filter(r =>
+      const issued = registrations.filter(r => r.status !== 'pending_cash');
+      const filtered = issued.filter(r =>
         (r.parentName || '').toLowerCase().includes(q) ||
         (r.childName || '').toLowerCase().includes(q) ||
         (r.phone || '').includes(q) ||
         (r.payerName || '').toLowerCase().includes(q) ||
+        (r.paymentMethod || '').toLowerCase().includes(q) ||
         (r.utrLast4 || '').toLowerCase().includes(q) ||
         (r.tickets || []).join(',').toLowerCase().includes(q)
       );
@@ -593,7 +637,8 @@
           <td class="p-3"><div class="font-semibold text-white">${r.parentName}</div><div class="text-emerald-200/70">${r.childName}</div></td>
           <td class="p-3"><div>${r.attendeeType || 'Parent'}</div><div class="text-emerald-200/70">${r.phone}</div></td>
           <td class="p-3">
-            <div class="text-white">${r.payerName || '-'}</div>
+            <div class="font-semibold text-amber-200">${r.paymentMethod || 'Website QR Scan'}</div>
+            <div class="text-white/90">${r.payerName || '-'}</div>
             ${r.utrLast4 ? `<div class="text-amber-300/80 font-mono text-[10px]">UTR: ****${r.utrLast4}</div>` : ''}
           </td>
           <td class="p-3 font-semibold text-amber-200">₹${r.amount}</td>
@@ -607,10 +652,9 @@
 
       document.querySelectorAll('.toggle-verify-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
-          const id = btn.dataset.id;
           const nextVal = btn.dataset.verified !== '1';
           if (db) {
-            await updateDoc(doc(db, 'registrations', id), { verified: nextVal });
+            await updateDoc(doc(db, 'registrations', btn.dataset.id), { verified: nextVal });
             showToast(nextVal ? 'Marked as Verified!' : 'Marked as Pending');
           }
         });
@@ -631,8 +675,11 @@
 
       onSnapshot(query(collection(db, 'registrations'), orderBy('createdAt', 'desc')), (snap) => {
         registrations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        const totalCoupons = registrations.reduce((acc, r) => acc + (r.tickets ? r.tickets.length : 0), 0);
+        const totalCoupons = registrations
+          .filter(r => r.status !== 'pending_cash')
+          .reduce((acc, r) => acc + (r.tickets ? r.tickets.length : 0), 0);
         document.getElementById('total-issued').textContent = totalCoupons;
+        renderAdminCashList();
         renderAdminTable();
       });
 
@@ -642,7 +689,6 @@
       });
     }
 
-    // Initialize Firebase & Auth
     async function initApp() {
       createSnow();
       lucide.createIcons();
@@ -657,56 +703,112 @@
           messagingSenderId: "1034747279407",
           appId: "1:1034747279407:web:4fd140483457b37484aeda"
         };
-
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
-
         await signInAnonymously(auth);
         setupRealtimeListeners();
       } catch (err) {
         console.error('Initialization error:', err);
-        showToast('Running in offline preview mode', 'info');
+        showToast('Database connection failed — check Anonymous Auth & Firestore Rules', 'error');
       } finally {
         hideLoadingAndRoute();
       }
-
       setInterval(updateCountdownsAndRoute, 1000);
     }
 
-    // Pay via UPI App button (Strict validation + 25s timer)
-    document.getElementById('upi-deep-link-btn').addEventListener('click', () => {
-      if (!validateRequiredDetailsBeforePay()) return;
-      const upiUrl = buildUpiUrl();
-      startUpiReturnTimer();
-      window.location.href = upiUrl;
-    });
-
-    // Toggle QR Code Panel
-    document.getElementById('toggle-qr-btn').addEventListener('click', () => {
-      const panel = document.getElementById('qr-collapse-panel');
-      const isHidden = panel.classList.contains('hidden');
-      if (isHidden) {
-        panel.classList.remove('hidden');
-        panel.classList.add('flex');
-      } else {
-        panel.classList.add('hidden');
-        panel.classList.remove('flex');
+    // Copy UPI ID
+    document.getElementById('copy-upi-btn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(settings.upiId);
+        showToast('UPI ID copied!');
+      } catch {
+        showToast('Long-press UPI ID to copy', 'info');
       }
     });
 
-    // Form Submission
+    // Pay at Desk modal
+    document.getElementById('open-desk-btn').addEventListener('click', () => {
+      if (!validateRequiredDetails()) return;
+      document.getElementById('desk-upi-hint').classList.add('hidden');
+      document.getElementById('desk-modal').classList.remove('hidden');
+      document.getElementById('desk-modal').classList.add('flex');
+    });
+    document.getElementById('close-desk-btn').addEventListener('click', () => {
+      document.getElementById('desk-modal').classList.add('hidden');
+      document.getElementById('desk-modal').classList.remove('flex');
+    });
+    document.getElementById('choose-upi-desk-btn').addEventListener('click', () => {
+      document.getElementById('upiMethod').value = 'UPI at Desk (QR Standee)';
+      document.getElementById('desk-upi-hint').classList.remove('hidden');
+    });
+
+    // Choose Cash at Desk -> Save as pending_cash & listen live for approval
+    document.getElementById('choose-cash-btn').addEventListener('click', async () => {
+      if (!validateRequiredDetails()) return;
+      const btn = document.getElementById('choose-cash-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending Request...';
+
+      const parentName = document.getElementById('parentName').value.trim();
+      const childName = document.getElementById('childName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const attendeeType = document.getElementById('attendeeType').value;
+      const email = document.getElementById('email').value.trim();
+      const qty = parseInt(document.getElementById('ticketQty').value, 10);
+      const amount = qty * settings.price;
+
+      try {
+        if (!db) throw new Error('No DB');
+        const newRegRef = doc(collection(db, 'registrations'));
+        await setDoc(newRegRef, {
+          parentName, childName, phone, attendeeType, email,
+          payerName: 'Cash at Desk', utrLast4: '', qty, amount,
+          tickets: [], paymentMethod: 'Cash at Desk', status: 'pending_cash',
+          verified: false, createdAt: serverTimestamp()
+        });
+
+        document.getElementById('desk-modal').classList.add('hidden');
+        document.getElementById('desk-modal').classList.remove('flex');
+
+        document.getElementById('pending-amount').textContent = `₹${amount}`;
+        document.getElementById('pending-name').textContent = parentName;
+        document.getElementById('pending-child').textContent = childName;
+        document.getElementById('pending-qty').textContent = `${qty} Ticket${qty > 1 ? 's' : ''}`;
+        setView('pending-cash');
+
+        if (activePendingUnsub) activePendingUnsub();
+        activePendingUnsub = onSnapshot(newRegRef, (snap) => {
+          if (snap.exists() && snap.data().status === 'approved' && snap.data().tickets?.length) {
+            const d = snap.data();
+            activePendingUnsub();
+            showTicketsUI(d.tickets, d.parentName, d.childName, d.attendeeType, d.amount, 'Cash Approved at Desk');
+          }
+        });
+      } catch (err) {
+        console.error(err);
+        showToast('Could not send cash request. Check Firestore rules.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="banknote" class="w-5 h-5"></i> Pay Cash at Desk';
+        lucide.createIcons();
+      }
+    });
+
+    document.getElementById('cancel-pending-btn').addEventListener('click', () => {
+      if (activePendingUnsub) activePendingUnsub();
+      latestView = '';
+      updateCountdownsAndRoute();
+    });
+
+    // Online UPI Form Submission
     document.getElementById('registration-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!validateRequiredDetailsBeforePay()) return;
-
+      if (!validateRequiredDetails()) return;
       const payerName = document.getElementById('payerName').value.trim();
       const utrLast4 = document.getElementById('utrLast4').value.trim();
-      if (!payerName) {
-        showToast('Please enter the Payer Name in Step 2.', 'error');
-        document.getElementById('payerName').focus();
-        return;
-      }
+      const paymentMethod = document.getElementById('upiMethod').value;
+      if (!payerName) { showToast('Please enter the Payer Name.', 'error'); return; }
 
       const btn = document.getElementById('submit-btn');
       btn.disabled = true;
@@ -721,45 +823,28 @@
       const amount = qty * settings.price;
 
       try {
+        if (!db) throw new Error('No DB');
         let assignedTickets = [];
-        if (db) {
-          await runTransaction(db, async (tx) => {
-            const counterRef = doc(db, 'config', 'counter');
-            const counterSnap = await tx.get(counterRef);
-            let lastNum = counterSnap.exists() ? (counterSnap.data().lastTicket || 0) : 0;
-
-            for (let i = 1; i <= qty; i++) {
-              lastNum += 1;
-              assignedTickets.push(`XMAS-${String(lastNum).padStart(3, '0')}`);
-            }
-
-            tx.set(counterRef, { lastTicket: lastNum }, { merge: true });
-            const newRegRef = doc(collection(db, 'registrations'));
-            tx.set(newRegRef, {
-              parentName, childName, phone, attendeeType, email,
-              payerName, utrLast4, qty, amount, tickets: assignedTickets,
-              verified: false, createdAt: serverTimestamp()
-            });
+        await runTransaction(db, async (tx) => {
+          const counterRef = doc(db, 'config', 'counter');
+          const counterSnap = await tx.get(counterRef);
+          let lastNum = counterSnap.exists() ? (counterSnap.data().lastTicket || 0) : 0;
+          for (let i = 1; i <= qty; i++) {
+            lastNum += 1;
+            assignedTickets.push(`XMAS-${String(lastNum).padStart(3, '0')}`);
+          }
+          tx.set(counterRef, { lastTicket: lastNum }, { merge: true });
+          const newRegRef = doc(collection(db, 'registrations'));
+          tx.set(newRegRef, {
+            parentName, childName, phone, attendeeType, email,
+            payerName, utrLast4, qty, amount, tickets: assignedTickets,
+            paymentMethod, status: 'approved', verified: false,
+            createdAt: serverTimestamp()
           });
-        } else {
-          for (let i = 1; i <= qty; i++) assignedTickets.push(`XMAS-00${i}`);
-        }
+        });
 
-        document.getElementById('ticket-cards-container').innerHTML = assignedTickets.map(t => `
-          <div class="bg-gradient-to-br from-red-900 to-emerald-950 border-2 border-dashed border-amber-400 rounded-2xl p-5 shadow-xl">
-            <div class="text-xs uppercase tracking-widest text-amber-200 mb-1">Blessings Play School • Lucky Draw</div>
-            <div class="font-mono text-4xl font-extrabold text-amber-300 tracking-wider my-2">${t}</div>
-            <div class="text-sm text-white font-semibold">${parentName} • ${childName}</div>
-            <div class="text-xs text-emerald-200/80 mt-1">${attendeeType} • Paid ₹${amount} (Payer: ${payerName}${utrLast4 ? ` • UTR: ****${utrLast4}` : ''})</div>
-          </div>
-        `).join('');
-
-        setView('ticket');
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        showTicketsUI(assignedTickets, parentName, childName, attendeeType, amount, `${paymentMethod} • Payer: ${payerName}${utrLast4 ? ` • UTR: ****${utrLast4}` : ''}`);
         e.target.reset();
-        document.getElementById('upi-timer-banner').classList.add('hidden');
-        document.getElementById('step2-section').classList.remove('ring-2', 'ring-amber-400/70', 'p-3', 'bg-amber-400/5');
-        if (upiTimerInterval) clearInterval(upiTimerInterval);
         updateUpiDetails();
       } catch (err) {
         console.error(err);
@@ -771,7 +856,6 @@
       }
     });
 
-    // Event Listeners
     document.getElementById('ticketQty').addEventListener('change', updateUpiDetails);
     document.getElementById('register-another-btn').addEventListener('click', () => {
       latestView = '';
@@ -791,11 +875,16 @@
       const ph = document.getElementById('lookup-phone').value.trim();
       const matches = registrations.filter(r => r.phone === ph);
       document.getElementById('lookup-results').innerHTML = matches.length
-        ? matches.map(m => `<div class="p-3 rounded-xl bg-black/40 border border-amber-400/20">
-            <div class="font-mono font-bold text-amber-300">${(m.tickets || []).join(', ')}</div>
-            <div class="text-white">${m.parentName} • ${m.childName}</div>
-            <div class="text-xs text-emerald-200/70">Status: ${m.verified ? 'Verified' : 'Pending Verification'}</div>
-          </div>`).join('')
+        ? matches.map(m => m.status === 'pending_cash'
+            ? `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/30">
+                 <div class="font-bold text-amber-300">Pending Cash Approval (₹${m.amount})</div>
+                 <div class="text-white">${m.parentName} • ${m.childName}</div>
+               </div>`
+            : `<div class="p-3 rounded-xl bg-black/40 border border-amber-400/20">
+                 <div class="font-mono font-bold text-amber-300">${(m.tickets || []).join(', ')}</div>
+                 <div class="text-white">${m.parentName} • ${m.childName}</div>
+                 <div class="text-xs text-emerald-200/70">Status: ${m.verified ? 'Verified' : 'Pending Verification'}</div>
+               </div>`).join('')
         : '<p class="text-emerald-200/70">No tickets found for this phone number.</p>';
     });
 
@@ -817,14 +906,19 @@
       }
     });
     document.getElementById('admin-save-settings').addEventListener('click', async () => {
-      const newPrice = parseInt(document.getElementById('admin-price-input').value, 10) || 100;
-      const newUpi = document.getElementById('admin-upi-input').value.trim() || 'paytm.s4etfhw@pty';
-      const newPhase = document.getElementById('admin-phase-override').value;
-      settings = { ...settings, price: newPrice, upiId: newUpi, phaseOverride: newPhase };
-      if (db) await setDoc(doc(db, 'config', 'settings'), settings, { merge: true });
-      updateUpiDetails();
-      updateCountdownsAndRoute();
-      showToast('Settings saved live!');
+      try {
+        const newPrice = parseInt(document.getElementById('admin-price-input').value, 10) || 100;
+        const newUpi = document.getElementById('admin-upi-input').value.trim() || 'devanshmadan@ptyes';
+        const newPhase = document.getElementById('admin-phase-override').value;
+        settings = { ...settings, price: newPrice, upiId: newUpi, phaseOverride: newPhase };
+        if (db) await setDoc(doc(db, 'config', 'settings'), settings, { merge: true });
+        updateUpiDetails();
+        updateCountdownsAndRoute();
+        showToast('Settings saved live!');
+      } catch (err) {
+        console.error(err);
+        showToast('Save failed — check Firestore rules!', 'error');
+      }
     });
     document.getElementById('admin-phase-override').addEventListener('change', async (e) => {
       settings.phaseOverride = e.target.value;
@@ -838,15 +932,12 @@
     document.getElementById('draw-winner-btn').addEventListener('click', async () => {
       const pool = [];
       const alreadyWon = new Set(winners.map(w => w.ticket));
-      registrations.forEach(r => {
+      registrations.filter(r => r.status !== 'pending_cash').forEach(r => {
         (r.tickets || []).forEach(t => {
           if (!alreadyWon.has(t)) pool.push({ ticket: t, ...r });
         });
       });
-      if (!pool.length) {
-        showToast('No remaining eligible tickets!', 'error');
-        return;
-      }
+      if (!pool.length) { showToast('No remaining eligible tickets!', 'error'); return; }
       const picked = pool[Math.floor(Math.random() * pool.length)];
       document.getElementById('winner-display').innerHTML = `Winner: <strong class="text-amber-300 text-lg">${picked.ticket}</strong> — ${picked.parentName} (${picked.childName})`;
       confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
@@ -859,13 +950,14 @@
       }
     });
 
-    // Export CSV
+    // Export CSV for Google Sheets
     document.getElementById('export-csv-btn').addEventListener('click', () => {
-      const rows = [['Tickets', 'Parent Name', 'Child Name', 'Type', 'Phone', 'Email', 'Payer Name', 'UTR Last 4', 'Amount', 'Verified']];
-      registrations.forEach(r => {
+      const rows = [['Tickets', 'Parent Name', 'Child Name', 'Type', 'Phone', 'Email', 'Payment Method', 'Payer Name', 'UTR Last 4', 'Amount', 'Verified']];
+      registrations.filter(r => r.status !== 'pending_cash').forEach(r => {
         rows.push([
           `"${(r.tickets || []).join(' ')}"`, `"${r.parentName}"`, `"${r.childName}"`,
-          r.attendeeType, r.phone, r.email || '', `"${r.payerName}"`, r.utrLast4 || '', r.amount, r.verified ? 'Yes' : 'No'
+          r.attendeeType, r.phone, r.email || '', `"${r.paymentMethod || 'Website QR Scan'}"`,
+          `"${r.payerName}"`, r.utrLast4 || '', r.amount, r.verified ? 'Yes' : 'No'
         ]);
       });
       const blob = new Blob([rows.map(e => e.join(',')).join('\n')], { type: 'text/csv' });
